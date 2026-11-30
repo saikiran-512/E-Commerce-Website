@@ -4,3 +4,4 @@ Pillow==11.2
 celery==5.4.0
 flower==2.0.1
 python-decouple==3.8
+psycopg2-binary==2.9.9
