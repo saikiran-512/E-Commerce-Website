@@ -9,10 +9,16 @@ def payment_process(request):
     order_id = request.session.get('order_id')
     order = get_object_or_404(Order, id=order_id)
 
+    if order.paid:
+        return redirect('payment:completed')
+
     if request.method == 'POST':
         amount = int(order.get_total_cost() * Decimal('100'))  # Convert to paise
 
-        Client = razorpay.Client(
+        if amount <= 0:
+            return redirect('payment:canceled')
+
+        client = razorpay.Client(
             auth=(
                 settings.RAZORPAY_KEY_ID,
                 settings.RAZORPAY_KEY_SECRET
@@ -25,7 +31,7 @@ def payment_process(request):
             'receipt': f'order_{order.id}',
         }
 
-        razorpay_order = Client.order.create(data=data)
+        razorpay_order = client.order.create(data=data)
         request.session['razorpay_order_id'] = razorpay_order['id']
 
         context = {
@@ -80,6 +86,24 @@ def verify_payment(request):
         # Mark the Django order as paid only after verification
         order_id = request.session.get('order_id')
         order = get_object_or_404(Order, id=order_id)
+
+        # Fetch the payment details from Razorpay
+        payment = client.payment.fetch(razorpay_payment_id)
+
+        expected_amount = int(
+            order.get_total_cost() * Decimal('100')
+        )
+
+        # Validate the payment details
+        if (
+            payment['order_id'] != expected_order_id
+            or payment['amount'] != expected_amount
+            or payment['currency'] != 'INR'
+            or payment['status'] != 'captured'
+        ):
+            return redirect('payment:canceled')
+
+        # Mark the order as paid
         order.paid = True
         order.save(update_fields=['paid'])
 
