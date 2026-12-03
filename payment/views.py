@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.shortcuts import get_object_or_404, redirect, render
 from orders.models import Order
+from orders.tasks import order_created
 
 
 def payment_process(request):
@@ -106,6 +107,9 @@ def verify_payment(request):
         # Mark the order as paid
         order.paid = True
         order.save(update_fields=['paid'])
+
+        # Launch asynchronous task - confirmation email after successful payment
+        order_created.delay(order.id)
 
         return redirect('payment:completed')
 
