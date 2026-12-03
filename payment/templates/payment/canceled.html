@@ -3,6 +3,13 @@
 {% block title %}Payment canceled{% endblock %}
 
 {% block content %}
-    <h1>Your Payment has not been processed</h1>
-    <p>There was a problem processing your payment.</p>
+    <div class="result-card error">
+        <div class="icon">✕</div>
+        <h1>Payment not completed</h1>
+        <p>Something went wrong, or the payment was canceled. You haven't been charged, and your order is still saved — you can try paying again.</p>
+        <div class="actions">
+            <a href="{% url 'payment:process' %}" class="button">Try payment again</a>
+            <a href="{% url 'shop:product_list' %}" class="button light">Back to shop</a>
+        </div>
+    </div>
 {% endblock %}

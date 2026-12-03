@@ -4,83 +4,111 @@
 {% block title %}Pay your order{% endblock %}
 
 {% block content %}
-    <h1>Order summary</h1>
+    <h1>Payment</h1>
 
-    <table class="cart">
-        <thead>
-            <tr>
-                <th>Image</th>
-                <th>Product</th>
-                <th>Price</th>
-                <th>Quantity</th>
-                <th>Total</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for item in order.items.all %}
-                <tr class="row{% cycle '1' '2' %}">
-                    <td>
-                        <img src="{% if item.product.image %}{{ item.product.image.url }}{% else %}{% static 'img/no_image.png' %}{% endif %}">
-                    </td>
-                    <td>{{ item.product.name }}</td>
-                    <td class="num">₹{{ item.price }}</td>
-                    <td class="num">{{ item.quantity }}</td>
-                    <td class="num">₹{{ item.get_cost }}</td>
-                </tr>
-            {% endfor %}
+    <div class="steps">
+        <div class="step done"><span class="dot">1</span> Cart</div>
+        <div class="sep"></div>
+        <div class="step done"><span class="dot">2</span> Shipping details</div>
+        <div class="sep"></div>
+        <div class="step active"><span class="dot">3</span> Payment</div>
+    </div>
 
-            <tr class="total">
-                <td colspan="4">Total</td>
-                <td class="num">₹{{ order.get_total_cost }}</td>
-            </tr>
-        </tbody>
-    </table>
+    <div class="payment-summary">
+        <div class="summary-table">
+            <table class="cart">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th class="text-right">Price</th>
+                        <th class="text-right">Qty</th>
+                        <th class="text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                        <tr>
+                            <td style="display:flex;align-items:center;gap:12px;">
+                                <img src="{% if item.product.image %}{{ item.product.image.url }}{% else %}{% static 'img/no_image.png' %}{% endif %}" alt="{{ item.product.name }}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;">
+                                <span>{{ item.product.name }}</span>
+                            </td>
+                            <td class="num">₹{{ item.price }}</td>
+                            <td class="num">{{ item.quantity }}</td>
+                            <td class="num">₹{{ item.get_cost }}</td>
+                        </tr>
+                    {% endfor %}
+                    <tr class="total">
+                        <td colspan="3">Total</td>
+                        <td class="num">₹{{ order.get_total_cost }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
-    {% if razorpay_order_id %}
-        <form id="payment-verification-form"
-                action="{% url 'payment:verify' %}"
-                method="POST">
-                {% csrf_token %}
-                <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
-                <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
-                <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+        <div class="payment-action">
+            <div class="amount">₹{{ order.get_total_cost }}</div>
+            <p class="note">Order #{{ order.id }} · {{ order.email }}</p>
 
-                <button type="button" id="razorpay-button">
-                    Pay with Razorpay
-                </button>
-        </form>
+            {% if razorpay_order_id %}
+                <form id="payment-verification-form"
+                        action="{% url 'payment:verify' %}"
+                        method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+                        <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+                        <input type="hidden" name="razorpay_signature" id="razorpay_signature">
 
-        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+                        <button type="button" id="razorpay-button" class="btn-block">
+                            Pay securely with Razorpay
+                        </button>
+                </form>
 
-        <script>
-            var options = {
-                "key": "{{ razorpay_key_id|escapejs }}",
-                "amount": "{{ amount }}",
-                "currency": "INR",
-                "name": "Woddy",
-                "description": "Order payment",
-                "order_id": "{{ razorpay_order_id|escapejs }}",
+                <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
-                "handler": function (response) {
-                    document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
-                    document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
-                    document.getElementById('razorpay_signature').value = response.razorpay_signature;
-                    document.getElementById('payment-verification-form').submit();
-                }
-            };
+                <script>
+                    var payButton = document.getElementById('razorpay-button');
 
-            var razorpay = new Razorpay(options);
+                    var options = {
+                        "key": "{{ razorpay_key_id|escapejs }}",
+                        "amount": "{{ amount }}",
+                        "currency": "INR",
+                        "name": "Woddy",
+                        "description": "Order #{{ order.id }}",
+                        "order_id": "{{ razorpay_order_id|escapejs }}",
 
-            document.getElementById('razorpay-button').onclick = function(event){
-                razorpay.open();
-                event.preventDefault();
-            };
-        </script>
+                        "handler": function (response) {
+                            payButton.disabled = true;
+                            payButton.textContent = 'Confirming payment…';
+                            document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+                            document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+                            document.getElementById('razorpay_signature').value = response.razorpay_signature;
+                            document.getElementById('payment-verification-form').submit();
+                        },
+                        "modal": {
+                            "ondismiss": function () {
+                                payButton.disabled = false;
+                                payButton.textContent = 'Pay securely with Razorpay';
+                            }
+                        }
+                    };
 
-    {% else %}
-        <form action="{% url 'payment:process' %}" method="post">
-            {% csrf_token %}
-            <input type="submit" value="Pay now">
-        </form>
-    {% endif %}
+                    var razorpay = new Razorpay(options);
+
+                    payButton.onclick = function (event) {
+                        event.preventDefault();
+                        payButton.disabled = true;
+                        payButton.textContent = 'Opening secure checkout…';
+                        razorpay.open();
+                    };
+                </script>
+            {% else %}
+                <form action="{% url 'payment:process' %}" method="post" onsubmit="this.querySelector('input[type=submit]').disabled=true; this.querySelector('input[type=submit]').value='Preparing payment…';">
+                    {% csrf_token %}
+                    <input type="submit" class="btn-block" value="Pay now">
+                </form>
+            {% endif %}
+
+            <p class="secure-note">🔒 Payments are processed securely by Razorpay</p>
+        </div>
+    </div>
 {% endblock %}

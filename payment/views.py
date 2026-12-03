@@ -4,6 +4,7 @@ from django.conf import settings
 from django.shortcuts import get_object_or_404, redirect, render
 from orders.models import Order
 from orders.tasks import order_created
+from .tasks import payment_confirmed
 
 
 def payment_process(request):
@@ -109,7 +110,7 @@ def verify_payment(request):
         order.save(update_fields=['paid'])
 
         # Launch asynchronous task - confirmation email after successful payment
-        order_created.delay(order.id)
+        payment_confirmed.delay(order.id)
 
         return redirect('payment:completed')
 

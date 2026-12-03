@@ -3,6 +3,12 @@
 {% block title %}Payment successful{% endblock %}
 
 {% block content %}
-    <h1>Your Payment was successful</h1>
-    <p>Your payment has been processed successfully.</p>
+    <div class="result-card success">
+        <div class="icon">✓</div>
+        <h1>Payment successful</h1>
+        <p>Thanks for your order! We've sent a confirmation email with your order details.</p>
+        <div class="actions">
+            <a href="{% url 'shop:product_list' %}" class="button">Continue shopping</a>
+        </div>
+    </div>
 {% endblock %}
