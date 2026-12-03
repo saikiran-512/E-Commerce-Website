@@ -46,7 +46,7 @@ def razorpay_webhook(request):
         return HttpResponse(status=400)
 
     # Process only successfully paid orders
-    if event.get('event') == 'order.paid':
+    if event.get('event') != 'order.paid':
         return HttpResponse(status=200)
 
     try:
