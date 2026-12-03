@@ -10,6 +10,7 @@ from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 
 from orders.models import Order
+from .tasks import payment_confirmed
 
 
 @csrf_exempt
@@ -68,6 +69,7 @@ def razorpay_webhook(request):
         return HttpResponse(status=400)
 
     try:
+        send_confirmation = False
         with transaction.atomic():
             order = Order.objects.select_for_update().get(
                 id=int(local_order_id)
@@ -92,12 +94,17 @@ def razorpay_webhook(request):
             ):
                 return HttpResponse(status=400)
 
-            # Mark the order as paid
+            # Mark the order as paid and schedule confirmation
+            # only on the first successful payment notification
             if not order.paid:
                 order.paid = True
                 order.save(update_fields=['paid'])
+                send_confirmation = True
 
     except Order.DoesNotExist:
         return HttpResponse(status=404)
+
+    if send_confirmation:
+        payment_confirmed.delay(order.id)
 
     return HttpResponse(status=200)

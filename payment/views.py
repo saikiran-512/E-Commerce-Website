@@ -1,6 +1,7 @@
 import razorpay
 from decimal import Decimal
 from django.conf import settings
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from orders.models import Order
 from orders.tasks import order_created
@@ -105,12 +106,18 @@ def verify_payment(request):
         ):
             return redirect('payment:canceled')
 
-        # Mark the order as paid
-        order.paid = True
-        order.save(update_fields=['paid'])
+        # Mark the order as paid only if it hasn't already been paid
+        with transaction.atomic():
+            order = Order.objects.select_for_update().get(id=order_id)
 
-        # Launch asynchronous task - confirmation email after successful payment
-        payment_confirmed.delay(order.id)
+            if not order.paid:
+                order.paid = True
+                order.save(update_fields=['paid'])
+
+                # Send confirmation email after the transaction commits
+                transaction.on_commit(
+                    lambda: payment_confirmed.delay(order.id)
+                )
 
         return redirect('payment:completed')
 
