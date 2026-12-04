@@ -4,6 +4,8 @@ import datetime
 from django.contrib import admin
 from django.http import HttpResponse
 from django.core.exceptions import PermissionDenied
+from django.contrib import messages
+from django.core.mail import EmailMessage
 from django.shortcuts import get_object_or_404, render
 from django.urls import path, reverse
 from django.utils.html import format_html
@@ -49,6 +51,63 @@ def export_to_csv(modeladmin, request, queryset):
 
     return response
 
+@admin.action(description='Email PDF invoices to selected paid orders')
+def email_invoice(modeladmin, request, queryset):
+    sent_count = 0
+    skipped_count = 0
+
+    for order in queryset:
+        # Only email invoices for successfully paid orders
+        if not order.paid:
+            skipped_count += 1
+            continue
+
+        html = render_to_string(
+            'orders/order/pdf.html',
+            {
+                'order': order,
+                'items': order.items.select_related('product').all(),
+            }
+        )
+
+        pdf = HTML(
+            string=html,
+            base_url=request.build_absolute_uri()
+        ).write_pdf()
+
+        email = EmailMessage(
+            subject=f'Your woody invoice - Order #{order.id}',
+            body=(
+                f'Hello {order.first_name},\n\n'
+                f'Thank you for shopping with Woodu!\n'
+                f'Please find the invoice for Order #{order.id}'
+                f'attached to this email.\n\n'
+                f'Thank you!'
+            ),
+            to=[order.email],
+        )
+
+        email.attach(
+            f'invoice_order_{order.id}.pdf',
+            pdf,
+            'application/pdf'
+        )
+
+        email.send(fail_silently=False)
+        sent_count += 1
+
+    if sent_count:
+        messages.success(
+            request,
+            f'{sent_count} invoice email(s) sent successfully.'
+        )
+
+    if skipped_count:
+        messages.warning(
+            request,
+            f'{skipped_count} unpaid order(s) were skipped.'
+        )
+
 
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
@@ -73,7 +132,7 @@ class OrderAdmin(admin.ModelAdmin):
     ]
     list_filter = ['paid', 'created', 'updated']
     inlines = [OrderItemInline]
-    actions = [export_to_csv]
+    actions = [export_to_csv, email_invoice]
 
     def get_urls(self):
         urls = super().get_urls()
