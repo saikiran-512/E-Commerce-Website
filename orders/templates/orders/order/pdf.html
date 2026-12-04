@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice - Order {{ order.id }}</title>
+
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            color: #333;
+            font-size: 12px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #333;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        h2 {
+            font-size: 16px;
+            margin-top: 25px;
+        }
+
+        .invoice-info {
+            text-align: right;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .number {
+            text-align: right;
+        }
+
+        .total {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div>
+            <h1>INVOICE</h1>
+            <p>Woody Online Store</p>
+        </div>
+
+        <div class="invoice-info">
+            <p><strong>Invoice Number:</strong> {{ order.id }}</p>
+            <p>
+                <strong>Date:</strong>
+                {{ order.created|date:"d M Y" }}
+            </p>
+            <p class="status">
+                Payment:
+                {% if order.paid %}
+                    PAID
+                {% else %}
+                    PENDING
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <h2>Customer Information</h2>
+
+    <p>
+        <strong>Name:</strong>
+        {{ order.first_name }} {{ order.last_name }}
+    </p>
+
+    <p><strong>Email:</strong> {{ order.email }}</p>
+    <p><strong>Address:</strong> {{ order.address }}</p>
+    <p>
+        <strong>Location:</strong>
+        {{ order.city }} - {{ order.postal_code }}
+    </p>
+
+    {% if order.razorpay_payment_id %}
+        <p>
+            <strong>Razorpay Payment ID:</strong>
+            {{ order.razorpay_payment_id }}
+        </p>
+    {% endif %}
+
+    <h2>Order Items</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th class="number">Unit Price (INR)</th>
+                <th class="number">Quantity</th>
+                <th class="number">Total (INR)</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in items %}
+                <tr>
+                    <td>{{ item.product }}</td>
+                    <td class="number">
+                        {{ item.price|floatformat:2 }}
+                    </td>
+                    <td class="number">{{ item.quantity }}</td>
+                    <td class="number">
+                        {{ item.get_cost|floatformat:2 }}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+
+        <tfoot>
+            <tr>
+                <td colspan="3" class="number total">
+                    Order Total
+                </td>
+                <td class="number total">
+                    {{ order.get_total_cost|floatformat:2 }}
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="footer">
+        <p>Thank you for shopping with Woody!</p>
+        <p>This is a computer-generated invoice.</p>
+    </div>
+
+</body>
+</html>
