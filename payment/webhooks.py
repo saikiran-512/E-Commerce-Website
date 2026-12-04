@@ -86,7 +86,8 @@ def razorpay_webhook(request):
 
             # Validate the payment and Razorpay order
             if (
-                razorpay_order.get('status') != 'paid'
+                order.razorpay_order_id != razorpay_order_id
+                or razorpay_order.get('status') != 'paid'
                 or payment.get('status') != 'captured'
                 or payment.get('captured') is not True
                 or payment.get('order_id') != razorpay_order_id
