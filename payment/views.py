@@ -106,18 +106,28 @@ def verify_payment(request):
         ):
             return redirect('payment:canceled')
 
-        # Mark the order as paid only if it hasn't already been paid
+        # Update payment details safely
         with transaction.atomic():
             order = Order.objects.select_for_update().get(id=order_id)
 
             if not order.paid:
                 order.paid = True
-                order.save(update_fields=['paid'])
+                order.razorpay_payment_id = razorpay_payment_id
+
+                order.save(
+                    update_fields=['paid', 'razorpay_payment_id']
+                )
 
                 # Send confirmation email after the transaction commits
                 transaction.on_commit(
                     lambda: payment_confirmed.delay(order.id)
                 )
+
+            elif not order.razorpay_payment_id:
+                # Store the ID if the webhook marked the order paid first
+                order.razorpay_payment_id = razorpay_payment_id
+                order.save(update_fields=['razorpay_payment_id'])
+
 
         return redirect('payment:completed')
 

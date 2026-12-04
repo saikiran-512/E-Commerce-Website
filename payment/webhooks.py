@@ -56,6 +56,11 @@ def razorpay_webhook(request):
         razorpay_order = payload['order']['entity']
         receipt = razorpay_order['receipt']
         razorpay_order_id = razorpay_order['id']
+        razorpay_payment_id = payment['id']
+
+        if not isinstance(razorpay_payment_id, str) or not razorpay_payment_id:
+            return HttpResponse(status=400)
+
     except (KeyError, TypeError):
         return HttpResponse(status=400)
 
@@ -94,12 +99,25 @@ def razorpay_webhook(request):
             ):
                 return HttpResponse(status=400)
 
-            # Mark the order as paid and schedule confirmation
-            # only on the first successful payment notification
+            # Mark the order as paid and store its Razorpay payment ID
             if not order.paid:
                 order.paid = True
-                order.save(update_fields=['paid'])
+                order.razorpay_payment_id = razorpay_payment_id
+
+                order.save(
+                    update_fields=['paid', 'razorpay_payment_id']
+                )
+
                 send_confirmation = True
+
+            elif not order.razorpay_payment_id:
+                # Store the payment ID if another process
+                # already marked the order as paid
+                order.razorpay_payment_id = razorpay_payment_id
+                order.save(update_fields=['razorpay_payment_id'])
+
+            elif order.razorpay_payment_id != razorpay_payment_id:
+                return HttpResponse(status=400)
 
     except Order.DoesNotExist:
         return HttpResponse(status=404)
