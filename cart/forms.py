@@ -4,9 +4,14 @@ from django import forms
 PRODUCT_QUANTITY_CHOICE = [(i, str(i)) for i in range(1, 21)]
 
 class CartAddProductForm(forms.Form):
-    quantity = forms.TypedChoiceField(
-        choices=PRODUCT_QUANTITY_CHOICE,
-        coerce=int
+    quantity = forms.IntegerField(
+        min_value=1,
+        max_value=20,
+        widget=forms.NumberInput(attrs={
+            'min': 1,
+            'max': 20,
+            'step': 1,
+        })
     )
     override = forms.BooleanField(
         required=False,

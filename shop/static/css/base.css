@@ -541,6 +541,22 @@ ul.errorlist {
     padding-top: 22px;
 }
 
+.product-detail input[type="number"],
+table.cart input[type="number"] {
+    appearance: auto;
+    -webkit-appearance: auto;
+    width: 100px;
+    max-width: 100px;
+    padding: 10px;
+}
+
+.product-detail input[type="number"]::-webkit-inner-spin-button,
+.product-detail input[type="number"]::-webkit-outer-spin-button,
+table.cart input[type="number"]::-webkit-inner-spin-button,
+table.cart input[type="number"]::-webkit-outer-spin-button {
+    opacity: 1;
+}
+
 /* Checkout layout */
 .checkout-layout {
     display: flex;

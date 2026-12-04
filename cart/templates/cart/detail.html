@@ -29,7 +29,7 @@
                                 </a>
                             </td>
                             <td>
-                                <form action="{% url 'cart:cart_add' product.id %}" method="post" onchange="this.submit()">
+                                <form action="{% url 'cart:cart_add' product.id %}" method="post">
                                     {{ item.update_quantity_form.quantity }}
                                     {{ item.update_quantity_form.override }}
                                     {% csrf_token %}

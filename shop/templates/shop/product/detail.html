@@ -19,12 +19,12 @@
             <h1>{{ product.name }}</h1>
             <p class="price">₹{{ product.price }}</p>
             <form action="{% url 'cart:cart_add' product.id %}" method="post">
-                <p>
-                    {{ cart_product_form.quantity.label_tag }}
-                    {{ cart_product_form.quantity }}
-                </p>
                 {% csrf_token %}
-                <input type="submit" value="Add to cart 🛒">
+
+                <input type="hidden" name="quantity" value="1">
+                {{ cart_product_form.oveerride }}
+
+                <input type="submit" value="Add to crat 🛒">
             </form>
             <div class="description">
                 {{ product.description|linebreaks }}
