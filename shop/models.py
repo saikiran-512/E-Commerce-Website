@@ -23,10 +23,10 @@ class Category(models.Model):
         )
 
 class Product(models.Model):
-    category = models.ForeignKey(
+    categories = models.ManyToManyField(
         Category,
         related_name='products',
-        on_delete=models.CASCADE
+        blank=True
     )
     name = models.CharField(max_length=200)
     slug = models.SlugField(max_length=200)

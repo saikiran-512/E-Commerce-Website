@@ -11,7 +11,11 @@
             <img src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'img/no_image.png' %}{% endif %}" alt="{{ product.name }}">
         </div>
         <div class="info">
-            <a href="{{ product.category.get_absolute_url }}" class="category-tag">{{ product.category }}</a>
+            {% for category in product.categories.all %}
+                <a href="{{ category.get_absolute_url }}" class="category-tag">
+                    {{ category.name }}
+                </a>
+            {% endfor %}
             <h1>{{ product.name }}</h1>
             <p class="price">₹{{ product.price }}</p>
             <form action="{% url 'cart:cart_add' product.id %}" method="post">
