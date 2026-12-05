@@ -45,6 +45,9 @@ class Cart:
         product_id = str(product.id)
         if product_id in self.cart:
             del self.cart[product_id]
+            if not self.cart:
+                self.session.pop('coupon_id', None)
+                self.coupon_id = None
             self.save()
 
     def __iter__(self):
@@ -75,8 +78,11 @@ class Cart:
         )
 
     def clear(self):
-        # remove cart from session
-        del self.session[settings.CART_SESSION_ID]
+        # Remove cart and applied coupon from the session
+        self.session.pop(settings.CART_SESSION_ID, None)
+        self.session.pop('coupon_id', None)
+        self.cart = {}
+        self.coupon_id = None
         self.save()
 
     @property
