@@ -4,7 +4,6 @@ from django.conf import settings
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from orders.models import Order
-from orders.tasks import order_created
 from .tasks import payment_confirmed
 
 
