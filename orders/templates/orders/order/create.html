@@ -34,10 +34,16 @@
                     <span>₹{{ item.total_price }}</span>
                 </li>
             {% endfor %}
+            {% if cart.coupon %}
+                <li>
+                    "{{ cart.coupon.code }}" ({{ cart.coupon.discount }}% off)
+                    <span class="neg">- ₹{{ cart.get_discount|floatformat:2 }}</span>
+                </li>
+            {% endif %}
         </ul>
         <div class="total-row">
             <span>Total</span>
-            <span>₹{{ cart.get_total_price }}</span>
+            <span>₹{{ cart.get_total_price_after_discount|floatformat:2 }}</span>
         </div>
     </div>
 </div>
