@@ -150,6 +150,26 @@
         </tbody>
 
         <tfoot>
+            {% if order.coupon %}
+                <tr>
+                    <td colspan="3" class="number">
+                        Subtotal
+                    </td>
+                    <td class="number">
+                        {{ order.get_total_cost_before_discount|floatformat:2 }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td colspan="3" class="number">
+                        "{{ order.coupon.code }}" coupon
+                        ({{ order.discount }}% off)
+                    </td>
+                    <td class="number">
+                        - {{ order.get_discount|floatformat:2 }}
+                    </td>
+                </tr>
+            {% endif %}
             <tr>
                 <td colspan="3" class="number total">
                     Order Total
