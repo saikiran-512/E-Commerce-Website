@@ -33,7 +33,9 @@
                                     {{ item.update_quantity_form.quantity }}
                                     {{ item.update_quantity_form.override }}
                                     {% csrf_token %}
-                                    <input type="submit" value="Update">
+                                    <noscript>
+                                            <input type="submit" value="Update">
+                                    </noscript>
                                 </form>
                             </td>
                             <td>

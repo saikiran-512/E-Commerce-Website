@@ -11,6 +11,7 @@ class CartAddProductForm(forms.Form):
             'min': 1,
             'max': 20,
             'step': 1,
+            'onchange': 'this.form.submit()',
         })
     )
     override = forms.BooleanField(
