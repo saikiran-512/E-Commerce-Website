@@ -9,6 +9,9 @@ from django.db import transaction
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 
+from shop.models import Product
+from shop.recommender import Recommender
+
 from orders.models import Order
 from .tasks import payment_confirmed
 
@@ -124,6 +127,13 @@ def razorpay_webhook(request):
         return HttpResponse(status=404)
 
     if send_confirmation:
+        # Store products bought together for recommendations
+        product_ids = order.items.values_list('product_id', flat=True)
+        products = Product.objects.filter(id__in=product_ids)
+
+        r = Recommender()
+        r.products_bought(products)
+        
         payment_confirmed.delay(order.id)
 
     return HttpResponse(status=200)
