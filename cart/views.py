@@ -9,7 +9,7 @@ from coupons.forms import CouponApplyForm
 @require_POST
 def cart_add(request, product_id):
     cart = Cart(request)
-    product = get_object_or_404(Product, id=product_id)
+    product = get_object_or_404(Product, id=product_id, available=True)
     form = CartAddProductForm(request.POST)
     if form.is_valid():
         cd = form.cleaned_data
