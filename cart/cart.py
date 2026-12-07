@@ -52,15 +52,32 @@ class Cart:
 
     def __iter__(self):
         """
-        Iterate over the items in the cart and get the products from the database
+        Iterate over the items in the cart and get the products from the database.
+
+        If a product that's in the cart no longer exists in the database
+        (e.g. it was deleted), its stale entry is dropped from the session
+        cart instead of being yielded without a 'product' key.
         """
         product_ids = self.cart.keys()
-        # get the product objects and add them to the cart
-        products = Product.objects.filter(id__in=product_ids)
+        # get the product objects and index them by id
+        products = {
+            str(product.id): product
+            for product in Product.objects.filter(id__in=product_ids)
+        }
+
+        # remove any cart entries whose product no longer exists
+        stale_ids = [
+            product_id for product_id in self.cart
+            if product_id not in products
+        ]
+        if stale_ids:
+            for product_id in stale_ids:
+                del self.cart[product_id]
+            self.save()
+
         cart = self.cart.copy()
-        for product in products:
-            cart[str(product.id)]['product'] = product
-        for item in cart.values():
+        for product_id, item in cart.items():
+            item['product'] = products[product_id]
             item['price'] = Decimal(item['price'])
             item['total_price'] = item['price'] * item['quantity']
             yield item
