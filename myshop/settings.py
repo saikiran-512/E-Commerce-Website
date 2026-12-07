@@ -167,3 +167,8 @@ RAZORPAY_WEBHOOK_SECRET = config(
     'RAZORPAY_WEBHOOK_SECRET',
     default=''
 )
+
+# Redis Settings
+REDIS_HOST = 'localhost'
+REDIS_PORT = 6379
+REDIS_DB = 1
