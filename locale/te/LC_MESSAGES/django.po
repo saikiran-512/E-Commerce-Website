@@ -117,137 +117,137 @@ msgstr "తెలుగు"
 
 #: orders/models.py:10
 msgid "first name"
-msgstr ""
+msgstr "మొదటి పేరు"
 
 #: orders/models.py:11
 msgid "last name"
-msgstr ""
+msgstr "ఇంటిపేరు"
 
 #: orders/models.py:12
 msgid "e-mail"
-msgstr ""
+msgstr "ఇ-మెయిల్"
 
 #: orders/models.py:13
 msgid "address"
-msgstr ""
+msgstr "చిరునామా"
 
 #: orders/models.py:14
 msgid "postal code"
-msgstr ""
+msgstr "పోస్టల్ కోడ్"
 
 #: orders/models.py:15
 msgid "city"
-msgstr ""
+msgstr "నగరం"
 
 #: orders/templates/admin/orders/order/detail.html:9
 #, python-format
 msgid "Order #%(order_id)s"
-msgstr ""
+msgstr "ఆర్డర్ #%(order_id)s"
 
 #: orders/templates/admin/orders/order/detail.html:13
 #: orders/templates/orders/order/pdf.html:104
 msgid "Customer Information"
-msgstr ""
+msgstr "కస్టమర్ సమాచారం"
 
 #: orders/templates/admin/orders/order/detail.html:17
 msgid "First Name"
-msgstr ""
+msgstr "మొదటి పేరు"
 
 #: orders/templates/admin/orders/order/detail.html:21
 msgid "Last Name"
-msgstr ""
+msgstr "ఇంటిపేరు"
 
 #: orders/templates/admin/orders/order/detail.html:25
 msgid "Email"
-msgstr ""
+msgstr "ఇమెయిల్"
 
 #: orders/templates/admin/orders/order/detail.html:29
 msgid "Address"
-msgstr ""
+msgstr "చిరునామా"
 
 #: orders/templates/admin/orders/order/detail.html:33
 msgid "Postal Code"
-msgstr ""
+msgstr "పోస్టల్ కోడ్"
 
 #: orders/templates/admin/orders/order/detail.html:37
 msgid "City"
-msgstr ""
+msgstr "నగరం"
 
 #: orders/templates/admin/orders/order/detail.html:41
 msgid "Payment Status"
-msgstr ""
+msgstr "చెల్లింపు స్థితి"
 
 #: orders/templates/admin/orders/order/detail.html:44
 msgid "Paid"
-msgstr ""
+msgstr "చెల్లించబడింది"
 
 #: orders/templates/admin/orders/order/detail.html:46
 msgid "Pending"
-msgstr ""
+msgstr "పెండింగ్‌లో ఉంది"
 
 #: orders/templates/admin/orders/order/detail.html:51
 msgid "Created"
-msgstr ""
+msgstr "సృష్టించబడింది"
 
 #: orders/templates/admin/orders/order/detail.html:58
 msgid "Products Purchased"
-msgstr ""
+msgstr "కొనుగోలు చేసిన ఉత్పత్తులు"
 
 #: orders/templates/admin/orders/order/detail.html:64
 #: orders/templates/orders/order/pdf.html:131
 msgid "Unit Price (INR)"
-msgstr ""
+msgstr "యూనిట్ ధర (INR)"
 
 #: orders/templates/admin/orders/order/detail.html:66
 #: orders/templates/orders/order/pdf.html:133
 msgid "Total (INR)"
-msgstr ""
+msgstr "మొత్తం (INR)"
 
 #: orders/templates/admin/orders/order/detail.html:80
 msgid "No product found."
-msgstr ""
+msgstr "ఉత్పత్తి కనుగొనబడలేదు."
 
 #: orders/templates/admin/orders/order/detail.html:106
 #: orders/templates/orders/order/pdf.html:176
 msgid "Order Total"
-msgstr ""
+msgstr "ఆర్డర్ మొత్తం"
 
 #: orders/templates/admin/orders/order/detail.html:114
 msgid "Back to Orders"
-msgstr ""
+msgstr "ఆర్డర్‌లకు తిరిగి వెళ్లండి"
 
 #: orders/templates/orders/order/create.html:6
 #: orders/templates/orders/order/create.html:10
 msgid "Checkout"
-msgstr ""
+msgstr "చెక్అవుట్"
 
 #: orders/templates/orders/order/create.html:13
 #: payment/templates/payment/process.html:16
 msgid "Cart"
-msgstr ""
+msgstr "కార్ట్"
 
 #: orders/templates/orders/order/create.html:15
 #: payment/templates/payment/process.html:18
 msgid "Shipping details"
-msgstr ""
+msgstr "షిప్పింగ్ వివరాలు"
 
 #: orders/templates/orders/order/create.html:17
 #: payment/templates/payment/process.html:13
 #: payment/templates/payment/process.html:20
 msgid "Payment"
-msgstr ""
+msgstr "చెల్లింపు"
 
 #: orders/templates/orders/order/create.html:22
 msgid "Shipping information"
-msgstr ""
+msgstr "షిప్పింగ్ సమాచారం"
 
 #: orders/templates/orders/order/create.html:26
 msgid "Continue to payment"
-msgstr ""
+msgstr "చెల్లింపుకు కొనసాగండి"
 
 #: orders/templates/orders/order/create.html:31
 msgid "Your order"
-msgstr ""
+msgstr "మీ ఆర్డర్"
 
 #: orders/templates/orders/order/create.html:41
 #, python-format
@@ -262,59 +262,59 @@ msgstr ""
 
 #: orders/templates/orders/order/pdf.html:6
 msgid "Invoice"
-msgstr ""
+msgstr "ఇన్వాయిస్"
 
 #: orders/templates/orders/order/pdf.html:83
 msgid "INVOICE"
-msgstr ""
+msgstr "ఇన్వాయిస్"
 
 #: orders/templates/orders/order/pdf.html:84
 msgid "Woody Online Store"
-msgstr ""
+msgstr "వుడీ ఆన్‌లైన్ స్టోర్"
 
 #: orders/templates/orders/order/pdf.html:88
 msgid "Invoice Number:"
-msgstr ""
+msgstr "ఇన్వాయిస్ నంబర్:"
 
 #: orders/templates/orders/order/pdf.html:90
 msgid "Date:"
-msgstr ""
+msgstr "తేదీ:"
 
 #: orders/templates/orders/order/pdf.html:94
 msgid "Payment:"
-msgstr ""
+msgstr "చెల్లింపు:"
 
 #: orders/templates/orders/order/pdf.html:96
 msgid "PAID"
-msgstr ""
+msgstr "చెల్లించబడింది"
 
 #: orders/templates/orders/order/pdf.html:98
 msgid "PENDING"
-msgstr ""
+msgstr "పెండింగ్‌లో ఉంది"
 
 #: orders/templates/orders/order/pdf.html:107
 msgid "Name:"
-msgstr ""
+msgstr "పేరు:"
 
 #: orders/templates/orders/order/pdf.html:111
 msgid "Email:"
-msgstr ""
+msgstr "ఇమెయిల్:"
 
 #: orders/templates/orders/order/pdf.html:112
 msgid "Address:"
-msgstr ""
+msgstr "చిరునామా:"
 
 #: orders/templates/orders/order/pdf.html:114
 msgid "Location:"
-msgstr ""
+msgstr "ప్రాంతం:"
 
 #: orders/templates/orders/order/pdf.html:120
 msgid "Razorpay Payment ID:"
-msgstr ""
+msgstr "రేజర్‌పే చెల్లింపు ID:"
 
 #: orders/templates/orders/order/pdf.html:125
 msgid "Order Items"
-msgstr ""
+msgstr "ఆర్డర్ వస్తువులు"
 
 #: orders/templates/orders/order/pdf.html:165
 #, python-format
@@ -329,68 +329,72 @@ msgstr ""
 
 #: orders/templates/orders/order/pdf.html:186
 msgid "Thank you for shopping with Woody!"
-msgstr ""
+msgstr "వుడీతో షాపింగ్ చేసినందుకు ధన్యవాదాలు!"
 
 #: orders/templates/orders/order/pdf.html:187
 msgid "This is a computer-generated invoice."
-msgstr ""
+msgstr "ఇది కంప్యూటర్ ద్వారా రూపొందించిన ఇన్వాయిస్."
 
 #: payment/templates/payment/canceled.html:5
 msgid "Payment canceled"
-msgstr ""
+msgstr "చెల్లింపు రద్దు చేయబడింది"
 
 #: payment/templates/payment/canceled.html:10
 msgid "Payment not completed"
-msgstr ""
+msgstr "చెల్లింపు పూర్తి కాలేదు"
 
 #: payment/templates/payment/canceled.html:11
 msgid ""
 "Something went wrong, or the payment was canceled. You haven't been charged, "
 "and your order is still saved — you can try paying again."
 msgstr ""
+"ఏదో తప్పు జరిగింది, లేదా చెల్లింపు రద్దు చేయబడింది. మీ నుండి ఎలాంటి మొత్తం "
+"తీసుకోలేదు, మీ ఆర్డర్ ఇంకా సేవ్ చేయబడి ఉంది — మీరు మళ్లీ చెల్లించడానికి "
+"ప్రయత్నించవచ్చు."
 
 #: payment/templates/payment/canceled.html:13
 msgid "Try payment again"
-msgstr ""
+msgstr "మళ్లీ చెల్లించడానికి ప్రయత్నించండి"
 
 #: payment/templates/payment/canceled.html:14
 msgid "Back to shop"
-msgstr ""
+msgstr "దుకాణానికి తిరిగి వెళ్లండి"
 
 #: payment/templates/payment/completed.html:5
 #: payment/templates/payment/completed.html:10
 msgid "Payment successful"
-msgstr ""
+msgstr "చెల్లింపు విజయవంతమైంది"
 
 #: payment/templates/payment/completed.html:11
 msgid ""
 "Thanks for your order! We've sent a confirmation email with your order "
 "details."
 msgstr ""
+"మీ ఆర్డర్‌కు ధన్యవాదాలు! మీ ఆర్డర్ వివరాలతో నిర్ధారణ ఇమెయిల్ పంపించాము."
 
 #: payment/templates/payment/process.html:5
 msgid "Pay your order"
-msgstr ""
+msgstr "మీ ఆర్డర్‌కు చెల్లించండి"
 
 #: payment/templates/payment/process.html:8
 msgid "Confirming payment…"
-msgstr ""
+msgstr "చెల్లింపును నిర్ధారిస్తోంది…"
 
 #: payment/templates/payment/process.html:9
 msgid "Pay securely with Razorpay"
-msgstr ""
+msgstr "రేజర్‌పేతో సురక్షితంగా చెల్లించండి"
 
 #: payment/templates/payment/process.html:10
 msgid "Opening secure checkout…"
-msgstr ""
+msgstr "సురక్షిత చెక్అవుట్ తెరుస్తోంది…"
 
 #: payment/templates/payment/process.html:11
 msgid "Preparing payment…"
-msgstr ""
+msgstr "చెల్లింపును సిద్ధం చేస్తోంది…"
 
 #: payment/templates/payment/process.html:29
 msgid "Price"
-msgstr ""
+msgstr "ధర"
 
 #: payment/templates/payment/process.html:55
 #, python-format
@@ -411,14 +415,17 @@ msgid ""
 "                    Order #%(order_id)s · %(email)s\n"
 "                "
 msgstr ""
+"\n"
+"                    ఆర్డర్ #%(order_id)s · %(email)s\n"
+"                "
 
 #: payment/templates/payment/process.html:135
 msgid "Pay now"
-msgstr ""
+msgstr "ఇప్పుడు చెల్లించండి"
 
 #: payment/templates/payment/process.html:139
 msgid "Payments are processed securely by Razorpay"
-msgstr ""
+msgstr "చెల్లింపులు రేజర్‌పే ద్వారా సురక్షితంగా ప్రాసెస్ చేయబడతాయి"
 
 #: shop/templates/shop/base.html:21
 #, python-format
@@ -431,7 +438,13 @@ msgid_plural ""
 "                                %(items)s items\n"
 "                            "
 msgstr[0] ""
+"\n"
+"                                %(items)s వస్తువు\n"
+"                            "
 msgstr[1] ""
+"\n"
+"                                %(items)s వస్తువులు\n"
+"                            "
 
 #: shop/templates/shop/base.html:29
 msgid "Your cart is empty"
@@ -458,6 +471,8 @@ msgid ""
 "Handpicked products, honest prices, and checkout in under a minute. Welcome "
 "to Woody."
 msgstr ""
+"చేతితో ఎంపిక చేసిన ఉత్పత్తులు, నిజాయితీ గల ధరలు, మరియు ఒక నిమిషం లోపు "
+"చెక్అవుట్. వుడీకి స్వాగతం."
 
 #: shop/templates/shop/product/list.html:14
 msgid "Start shopping"
