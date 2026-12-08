@@ -164,7 +164,7 @@ def verify_payment(request):
 def payment_completed(request):
     order_id = request.session.get('order_id')
     order = get_object_or_404(Order, id=order_id)
-    if not Order.paid:
+    if not order.paid:
         return redirect('payment:canceled')
     return render(request, 'payment/completed.html', {'order': order})
 

@@ -35,7 +35,7 @@ class Recommender:
             )[:max_results]
         else:
             # generate a temporary key
-            tmp_key = f'tmp_{"-".join(strr(id) for id in sorted(product_ids))}_{uuid.uuid4().hex}'
+            tmp_key = f'tmp_{"-".join(str(id) for id in sorted(product_ids))}_{uuid.uuid4().hex}'
             keys = [self.get_product_key(id) for id in product_ids]
             r.zunionstore(tmp_key, keys)
             # remove ids for the products the recommendation is for
