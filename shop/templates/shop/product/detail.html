@@ -22,14 +22,14 @@
                 {% csrf_token %}
 
                 <input type="hidden" name="quantity" value="1">
-                {{ cart_product_form.oveerride }}
+                {{ cart_product_form.override }}
 
                 <input type="submit" value="Add to crat 🛒">
             </form>
             <div class="description">
                 {{ product.description|linebreaks }}
             </div>
-            {% if reommended_products %}
+            {% if recommended_products %}
                 <div class="recommendations">
                     <h3>People who bought this also bought</h3>
                     {% for p in recommended_products %}

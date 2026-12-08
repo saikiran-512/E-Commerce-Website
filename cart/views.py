@@ -41,7 +41,7 @@ def cart_detail(request):
     recommended_products = []
 
     if cart_products:
-        Recommended_products = r.suggest_products_for(
+        recommended_products = r.suggest_products_for(
             cart_products, max_results=4
         )
     else:
