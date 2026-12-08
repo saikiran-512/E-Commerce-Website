@@ -11,6 +11,32 @@
     <body>
         <div id="header">
             <a href="/" class="logo">Woody</a>
+
+            {% get_current_language as CURRENT_LANGUAGE %}
+            {% get_available_languages as LANGUAGES %}
+
+            <div class="language-switcher">
+                <details>
+                    <summary class="language-toggle">
+                        {% translate "Change language" %}
+                        <span class="language-arrow"></span>
+                    </summary>
+
+                    <form action="{% url 'set_language' %}" method="post" class="language-menu">
+                        {% csrf_token %}
+
+                        {% for language_code, language_name in LANGUAGES %}
+                            <button
+                                type="submit"
+                                name="language"
+                                value="{{ language_code }}"
+                                class="language-option {% if language_code == CURRENT_LANGUAGE %}active{% endif %}">
+                                {{ language_name }}
+                            </button>
+                        {% endfor %}
+                    </form>
+                </details>
+            </div>
         </div>
         <div id="subheader">
             <div class="cart">
