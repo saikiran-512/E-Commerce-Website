@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 11:33+0000\n"
+"POT-Creation-Date: 2026-12-08 12:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -345,8 +345,8 @@ msgstr "చెల్లింపు పూర్తి కాలేదు"
 
 #: payment/templates/payment/canceled.html:11
 msgid ""
-"Something went wrong, or the payment was canceled. You haven't been charged, "
-"and your order is still saved — you can try paying again."
+"Something went wrong, or the payment was canceled. You haven't been charged,"
+" and your order is still saved — you can try paying again."
 msgstr ""
 "ఏదో తప్పు జరిగింది, లేదా చెల్లింపు రద్దు చేయబడింది. మీ నుండి ఎలాంటి మొత్తం "
 "తీసుకోలేదు, మీ ఆర్డర్ ఇంకా సేవ్ చేయబడి ఉంది — మీరు మళ్లీ చెల్లించడానికి "
@@ -400,8 +400,7 @@ msgstr "ధర"
 #, python-format
 msgid ""
 "\n"
-"                                    \"%(code)s\" coupon (%(discount)s%% "
-"off)\n"
+"                                    \"%(code)s\" coupon (%(discount)s%% off)\n"
 "                                "
 msgstr ""
 "\n"
@@ -428,6 +427,10 @@ msgid "Payments are processed securely by Razorpay"
 msgstr "చెల్లింపులు రేజర్‌పే ద్వారా సురక్షితంగా ప్రాసెస్ చేయబడతాయి"
 
 #: shop/templates/shop/base.html:21
+msgid "Change language"
+msgstr "భాషను మార్చండి"
+
+#: shop/templates/shop/base.html:47
 #, python-format
 msgid ""
 "\n"
@@ -446,11 +449,11 @@ msgstr[1] ""
 "                                %(items)s వస్తువులు\n"
 "                            "
 
-#: shop/templates/shop/base.html:29
+#: shop/templates/shop/base.html:55
 msgid "Your cart is empty"
 msgstr "మీ కార్ట్ ఖాళీగా ఉంది"
 
-#: shop/templates/shop/base.html:39
+#: shop/templates/shop/base.html:65
 msgid "your favourite little shop"
 msgstr "మీకు ఇష్టమైన చిన్న దుకాణం"
 
