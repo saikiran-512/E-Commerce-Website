@@ -3,7 +3,6 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
@@ -27,14 +26,14 @@ msgstr ""
 
 #: cart/templates/cart/detail.html:6 cart/templates/cart/detail.html:10
 msgid "Your shopping cart"
-msgstr "మీ కార్ట్ ఖాళీగా ఉంది"
+msgstr "మీ షాపింగ్ కార్ట్"
 
 #: cart/templates/cart/detail.html:15
 #: orders/templates/admin/orders/order/detail.html:63
 #: orders/templates/orders/order/pdf.html:130
 #: payment/templates/payment/process.html:28
 msgid "Product"
-msgstr "ఉత్పత్తులు"
+msgstr "ఉత్పత్తి"
 
 #: cart/templates/cart/detail.html:18
 msgid "Unit price"
