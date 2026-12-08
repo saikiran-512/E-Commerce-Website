@@ -22,7 +22,7 @@ msgstr ""
 #: orders/templates/orders/order/pdf.html:132
 #: payment/templates/payment/process.html:30
 msgid "Quantity"
-msgstr ""
+msgstr "పరిమాణం"
 
 #: cart/templates/cart/detail.html:6 cart/templates/cart/detail.html:10
 msgid "Your shopping cart"
@@ -37,22 +37,22 @@ msgstr "ఉత్పత్తి"
 
 #: cart/templates/cart/detail.html:18
 msgid "Unit price"
-msgstr ""
+msgstr "ఒక్కొక్కటి ధర"
 
 #: cart/templates/cart/detail.html:19 cart/templates/cart/detail.html:55
 #: orders/templates/admin/orders/order/detail.html:88
 #: orders/templates/orders/order/pdf.html:156
 #: payment/templates/payment/process.html:48
 msgid "Subtotal"
-msgstr ""
+msgstr "ఉపమొత్తం"
 
 #: cart/templates/cart/detail.html:38
 msgid "Update"
-msgstr ""
+msgstr "నవీకరించు"
 
 #: cart/templates/cart/detail.html:44
 msgid "Remove"
-msgstr ""
+msgstr "తొలగించు"
 
 #: cart/templates/cart/detail.html:60
 #: orders/templates/admin/orders/order/detail.html:96
@@ -68,41 +68,41 @@ msgstr ""
 #: payment/templates/payment/process.html:31
 #: payment/templates/payment/process.html:65
 msgid "Total"
-msgstr ""
+msgstr "మొత్తం"
 
 #: cart/templates/cart/detail.html:79
 #: shop/templates/shop/product/detail.html:35
 msgid "People who bought this also bought"
-msgstr ""
+msgstr "ఈ ఉత్పత్తిని కొనుగోలు చేసిన వారు వీటిని కూడా కొనుగోలు చేశారు"
 
 #: cart/templates/cart/detail.html:92
 msgid "Apply a coupon"
-msgstr ""
+msgstr "కూపన్‌ను వర్తింపజేయండి"
 
 #: cart/templates/cart/detail.html:95
 msgid "Apply"
-msgstr ""
+msgstr "వర్తింపజేయండి"
 
 #: cart/templates/cart/detail.html:99
 #: payment/templates/payment/completed.html:13
 msgid "Continue shopping"
-msgstr ""
+msgstr "షాపింగ్ కొనసాగించండి"
 
 #: cart/templates/cart/detail.html:101
 msgid "Proceed to checkout"
-msgstr ""
+msgstr "చెక్అవుట్‌కు వెళ్లండి"
 
 #: cart/templates/cart/detail.html:106
 msgid "Your cart is empty."
-msgstr "మీ కార్ట్ ఖాళీగా ఉంది"
+msgstr "మీ కార్ట్ ఖాళీగా ఉంది."
 
 #: cart/templates/cart/detail.html:107
 msgid "Browse products"
-msgstr ""
+msgstr "ఉత్పత్తులను చూడండి"
 
 #: coupons/forms.py:6
 msgid "Coupon"
-msgstr ""
+msgstr "కూపన్"
 
 #: myshop/settings.py:126
 msgid "English"
