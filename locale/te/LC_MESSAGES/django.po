@@ -59,7 +59,7 @@ msgstr "తొలగించు"
 #, python-format
 msgid ""
 "\n"
-"                                \"%(code)s\" coupon (%(discount)s%% off)\n"
+"                                \"%(code)s\" కూపన్ (%(discount)s%% తగ్గింపు)\n"
 "                            "
 msgstr ""
 
