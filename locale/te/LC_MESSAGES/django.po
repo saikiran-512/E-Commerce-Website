@@ -59,9 +59,12 @@ msgstr "తొలగించు"
 #, python-format
 msgid ""
 "\n"
-"                                \"%(code)s\" కూపన్ (%(discount)s%% తగ్గింపు)\n"
+"                                \"%(code)s\" coupon (%(discount)s%% off)\n"
 "                            "
 msgstr ""
+"\n"
+"                                \"%(code)s\" కూపన్ (%(discount)s%% తగ్గింపు)\n"
+"                            "
 
 #: cart/templates/cart/detail.html:70
 #: orders/templates/orders/order/create.html:49
