@@ -2,14 +2,14 @@
 {% extends "shop/base.html" %}
 {% load i18n static %}
 
-{% translate "Confirming payment…" as confirming_payment %}
-{% translate "Pay securely with Razorpay" as pay_securely %}
-{% translate "Opening secure checkout…" as opening_checkout %}
-{% translate "Preparing payment…" as preparing_payment %}
-
 {% block title %}{% translate "Pay your order" %}{% endblock %}
 
 {% block content %}
+    {% translate "Confirming payment…" as confirming_payment %}
+    {% translate "Pay securely with Razorpay" as pay_securely %}
+    {% translate "Opening secure checkout…" as opening_checkout %}
+    {% translate "Preparing payment…" as preparing_payment %}
+
     <h1>{% translate "Payment" %}</h1>
 
     <div class="steps">

@@ -8,19 +8,466 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 11:02+0000\n"
+"POT-Creation-Date: 2026-12-08 11:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: te\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: cart/forms.py:11 cart/templates/cart/detail.html:16
+#: orders/templates/admin/orders/order/detail.html:65
+#: orders/templates/orders/order/pdf.html:132
+#: payment/templates/payment/process.html:30
+msgid "Quantity"
+msgstr ""
+
+#: cart/templates/cart/detail.html:6 cart/templates/cart/detail.html:10
+msgid "Your shopping cart"
+msgstr ""
+
+#: cart/templates/cart/detail.html:15
+#: orders/templates/admin/orders/order/detail.html:63
+#: orders/templates/orders/order/pdf.html:130
+#: payment/templates/payment/process.html:28
+msgid "Product"
+msgstr ""
+
+#: cart/templates/cart/detail.html:18
+msgid "Unit price"
+msgstr ""
+
+#: cart/templates/cart/detail.html:19 cart/templates/cart/detail.html:55
+#: orders/templates/admin/orders/order/detail.html:88
+#: orders/templates/orders/order/pdf.html:156
+#: payment/templates/payment/process.html:48
+msgid "Subtotal"
+msgstr ""
+
+#: cart/templates/cart/detail.html:38
+msgid "Update"
+msgstr ""
+
+#: cart/templates/cart/detail.html:44
+msgid "Remove"
+msgstr ""
+
+#: cart/templates/cart/detail.html:60
+#: orders/templates/admin/orders/order/detail.html:96
+#, python-format
+msgid ""
+"\n"
+"                                \"%(code)s\" coupon (%(discount)s%% off)\n"
+"                            "
+msgstr ""
+
+#: cart/templates/cart/detail.html:70
+#: orders/templates/orders/order/create.html:49
+#: payment/templates/payment/process.html:31
+#: payment/templates/payment/process.html:65
+msgid "Total"
+msgstr ""
+
+#: cart/templates/cart/detail.html:79
+#: shop/templates/shop/product/detail.html:35
+msgid "People who bought this also bought"
+msgstr ""
+
+#: cart/templates/cart/detail.html:92
+msgid "Apply a coupon"
+msgstr ""
+
+#: cart/templates/cart/detail.html:95
+msgid "Apply"
+msgstr ""
+
+#: cart/templates/cart/detail.html:99
+#: payment/templates/payment/completed.html:13
+msgid "Continue shopping"
+msgstr ""
+
+#: cart/templates/cart/detail.html:101
+msgid "Proceed to checkout"
+msgstr ""
+
+#: cart/templates/cart/detail.html:106
+msgid "Your cart is empty."
+msgstr ""
+
+#: cart/templates/cart/detail.html:107
+msgid "Browse products"
+msgstr ""
+
+#: coupons/forms.py:6
+msgid "Coupon"
+msgstr ""
+
 #: myshop/settings.py:126
 msgid "English"
 msgstr ""
 
 #: myshop/settings.py:127
 msgid "Telugu"
+msgstr ""
+
+#: orders/models.py:10
+msgid "first name"
+msgstr ""
+
+#: orders/models.py:11
+msgid "last name"
+msgstr ""
+
+#: orders/models.py:12
+msgid "e-mail"
+msgstr ""
+
+#: orders/models.py:13
+msgid "address"
+msgstr ""
+
+#: orders/models.py:14
+msgid "postal code"
+msgstr ""
+
+#: orders/models.py:15
+msgid "city"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:9
+#, python-format
+msgid "Order #%(order_id)s"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:13
+#: orders/templates/orders/order/pdf.html:104
+msgid "Customer Information"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:17
+msgid "First Name"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:21
+msgid "Last Name"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:25
+msgid "Email"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:29
+msgid "Address"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:33
+msgid "Postal Code"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:37
+msgid "City"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:41
+msgid "Payment Status"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:44
+msgid "Paid"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:46
+msgid "Pending"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:51
+msgid "Created"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:58
+msgid "Products Purchased"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:64
+#: orders/templates/orders/order/pdf.html:131
+msgid "Unit Price (INR)"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:66
+#: orders/templates/orders/order/pdf.html:133
+msgid "Total (INR)"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:80
+msgid "No product found."
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:106
+#: orders/templates/orders/order/pdf.html:176
+msgid "Order Total"
+msgstr ""
+
+#: orders/templates/admin/orders/order/detail.html:114
+msgid "Back to Orders"
+msgstr ""
+
+#: orders/templates/orders/order/create.html:6
+#: orders/templates/orders/order/create.html:10
+msgid "Checkout"
+msgstr ""
+
+#: orders/templates/orders/order/create.html:13
+#: payment/templates/payment/process.html:16
+msgid "Cart"
+msgstr ""
+
+#: orders/templates/orders/order/create.html:15
+#: payment/templates/payment/process.html:18
+msgid "Shipping details"
+msgstr ""
+
+#: orders/templates/orders/order/create.html:17
+#: payment/templates/payment/process.html:13
+#: payment/templates/payment/process.html:20
+msgid "Payment"
+msgstr ""
+
+#: orders/templates/orders/order/create.html:22
+msgid "Shipping information"
+msgstr ""
+
+#: orders/templates/orders/order/create.html:26
+msgid "Continue to payment"
+msgstr ""
+
+#: orders/templates/orders/order/create.html:31
+msgid "Your order"
+msgstr ""
+
+#: orders/templates/orders/order/create.html:41
+#, python-format
+msgid ""
+"\n"
+"                        \"%(code)s\" coupon (%(discount)s%% off)\n"
+"                    "
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:6
+msgid "Invoice"
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:83
+msgid "INVOICE"
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:84
+msgid "Woody Online Store"
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:88
+msgid "Invoice Number:"
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:90
+msgid "Date:"
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:94
+msgid "Payment:"
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:96
+msgid "PAID"
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:98
+msgid "PENDING"
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:107
+msgid "Name:"
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:111
+msgid "Email:"
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:112
+msgid "Address:"
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:114
+msgid "Location:"
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:120
+msgid "Razorpay Payment ID:"
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:125
+msgid "Order Items"
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:165
+#, python-format
+msgid ""
+"\n"
+"                            \"%(code)s\" coupon (%(discount)s%% off)\n"
+"                        "
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:186
+msgid "Thank you for shopping with Woody!"
+msgstr ""
+
+#: orders/templates/orders/order/pdf.html:187
+msgid "This is a computer-generated invoice."
+msgstr ""
+
+#: payment/templates/payment/canceled.html:5
+msgid "Payment canceled"
+msgstr ""
+
+#: payment/templates/payment/canceled.html:10
+msgid "Payment not completed"
+msgstr ""
+
+#: payment/templates/payment/canceled.html:11
+msgid ""
+"Something went wrong, or the payment was canceled. You haven't been charged, "
+"and your order is still saved — you can try paying again."
+msgstr ""
+
+#: payment/templates/payment/canceled.html:13
+msgid "Try payment again"
+msgstr ""
+
+#: payment/templates/payment/canceled.html:14
+msgid "Back to shop"
+msgstr ""
+
+#: payment/templates/payment/completed.html:5
+#: payment/templates/payment/completed.html:10
+msgid "Payment successful"
+msgstr ""
+
+#: payment/templates/payment/completed.html:11
+msgid ""
+"Thanks for your order! We've sent a confirmation email with your order "
+"details."
+msgstr ""
+
+#: payment/templates/payment/process.html:5
+msgid "Pay your order"
+msgstr ""
+
+#: payment/templates/payment/process.html:8
+msgid "Confirming payment…"
+msgstr ""
+
+#: payment/templates/payment/process.html:9
+msgid "Pay securely with Razorpay"
+msgstr ""
+
+#: payment/templates/payment/process.html:10
+msgid "Opening secure checkout…"
+msgstr ""
+
+#: payment/templates/payment/process.html:11
+msgid "Preparing payment…"
+msgstr ""
+
+#: payment/templates/payment/process.html:29
+msgid "Price"
+msgstr ""
+
+#: payment/templates/payment/process.html:55
+#, python-format
+msgid ""
+"\n"
+"                                    \"%(code)s\" coupon (%(discount)s%% "
+"off)\n"
+"                                "
+msgstr ""
+
+#: payment/templates/payment/process.html:75
+#, python-format
+msgid ""
+"\n"
+"                    Order #%(order_id)s · %(email)s\n"
+"                "
+msgstr ""
+
+#: payment/templates/payment/process.html:135
+msgid "Pay now"
+msgstr ""
+
+#: payment/templates/payment/process.html:139
+msgid "Payments are processed securely by Razorpay"
+msgstr ""
+
+#: shop/templates/shop/base.html:21
+#, python-format
+msgid ""
+"\n"
+"                                %(items)s item\n"
+"                            "
+msgid_plural ""
+"\n"
+"                                %(items)s items\n"
+"                            "
+msgstr[0] ""
+msgstr[1] ""
+
+#: shop/templates/shop/base.html:29
+msgid "Your cart is empty"
+msgstr ""
+
+#: shop/templates/shop/base.html:39
+msgid "your favourite little shop"
+msgstr ""
+
+#: shop/templates/shop/product/detail.html:28
+msgid "Add to cart"
+msgstr ""
+
+#: shop/templates/shop/product/list.html:6
+msgid "Products"
+msgstr ""
+
+#: shop/templates/shop/product/list.html:12
+msgid "Shop the good stuff ✨"
+msgstr ""
+
+#: shop/templates/shop/product/list.html:13
+msgid ""
+"Handpicked products, honest prices, and checkout in under a minute. Welcome "
+"to Woody."
+msgstr ""
+
+#: shop/templates/shop/product/list.html:14
+msgid "Start shopping"
+msgstr ""
+
+#: shop/templates/shop/product/list.html:19
+msgid "All"
+msgstr ""
+
+#: shop/templates/shop/product/list.html:26
+msgid "All products"
+msgstr ""
+
+#: shop/templates/shop/product/list.html:37
+msgid "View"
+msgstr ""
+
+#: shop/templates/shop/product/list.html:44
+msgid "No products found in this category yet."
+msgstr ""
+
+#: shop/templates/shop/product/list.html:45
+msgid "See all products"
 msgstr ""
