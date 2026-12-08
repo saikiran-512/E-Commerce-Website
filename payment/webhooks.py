@@ -127,13 +127,16 @@ def razorpay_webhook(request):
         return HttpResponse(status=404)
 
     if send_confirmation:
-        # Store products bought together for recommendations
-        product_ids = order.items.values_list('product_id', flat=True)
-        products = Product.objects.filter(id__in=product_ids)
-
-        r = Recommender()
-        r.products_bought(products)
-        
+        try:
+            product_ids = order.items.values_list('product_id', flat=True)
+            products = Product.objects.filter(id__in=product_ids)
+            Recommender().products_bought(products)
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception(
+                'Failed to record recommendation purchase for order %s',
+                order.id,
+            )
         payment_confirmed.delay(order.id)
 
     return HttpResponse(status=200)

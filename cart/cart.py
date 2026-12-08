@@ -1,4 +1,5 @@
 from decimal import Decimal
+from django.utils import timezone
 from django.conf import settings
 from shop.models import Product
 from coupons.models import Coupon
@@ -105,10 +106,18 @@ class Cart:
     @property
     def coupon(self):
         if self.coupon_id:
+            now = timezone.now()
             try:
-                return Coupon.objects.get(id=self.coupon_id)
+                return Coupon.objects.get(
+                    id=self.coupon_id,
+                    active=True,
+                    valid_from__lte=now,
+                    valid_to__gte=now,
+                )
             except Coupon.DoesNotExist:
-                pass
+                # it was valid when applied, but no longer is now
+                self.session.pop('coupon_id', None)
+                self.coupon_id = None
         return None
 
     def get_discount(self):

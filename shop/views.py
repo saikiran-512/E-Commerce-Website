@@ -1,3 +1,5 @@
+import logging
+from redis.exceptions import RedisError
 from django.shortcuts import get_object_or_404, render
 from .models import Category, Product
 from .recommender import Recommender
@@ -21,13 +23,19 @@ def product_list(request, category_slug=None):
         }
     )
 
+logger = logging.getLogger(__name__)
+
 def product_detail(request, id, slug):
     product = get_object_or_404(
         Product, id=id, slug=slug, available=True
     )
     cart_product_form = CartAddProductForm()
     r = Recommender()
-    recommended_products = r.suggest_products_for([product], 4)
+    recommended_products = []
+    try:
+        recommended_products = Recommender().suggest_products_for([product], 4)
+    except RedisError:
+        logger.warning('Recommender unavailable for product %s', product.id)
     return render(
         request,
         'shop/product/detail.html',

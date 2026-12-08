@@ -1,4 +1,5 @@
 import redis
+import uuid
 from django.conf import settings
 from .models import Product
 
@@ -34,10 +35,7 @@ class Recommender:
             )[:max_results]
         else:
             # generate a temporary key
-            flat_ids = ''.join([str(id) for id in product_ids])
-            tmp_key = f'tmp_{flat_ids}'
-            # multiple products, combine scores of all products
-            # store the resulting sorted set in a temporary key
+            tmp_key = f'tmp_{"-".join(strr(id) for id in sorted(product_ids))}_{uuid.uuid4().hex}'
             keys = [self.get_product_key(id) for id in product_ids]
             r.zunionstore(tmp_key, keys)
             # remove ids for the products the recommendation is for
