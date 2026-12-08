@@ -256,6 +256,9 @@ msgid ""
 "                        \"%(code)s\" coupon (%(discount)s%% off)\n"
 "                    "
 msgstr ""
+"\n"
+"                        \"%(code)s\" కూపన్ (%(discount)s%% తగ్గింపు)\n"
+"                    "
 
 #: orders/templates/orders/order/pdf.html:6
 msgid "Invoice"
@@ -320,6 +323,9 @@ msgid ""
 "                            \"%(code)s\" coupon (%(discount)s%% off)\n"
 "                        "
 msgstr ""
+"\n"
+"                            \"%(code)s\" కూపన్ (%(discount)s%% తగ్గింపు)\n"
+"                        "
 
 #: orders/templates/orders/order/pdf.html:186
 msgid "Thank you for shopping with Woody!"
@@ -394,6 +400,9 @@ msgid ""
 "off)\n"
 "                                "
 msgstr ""
+"\n"
+"                                    \"%(code)s\" కూపన్ (%(discount)s%% తగ్గింపు)\n"
+"                                "
 
 #: payment/templates/payment/process.html:75
 #, python-format
