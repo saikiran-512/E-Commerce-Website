@@ -1,27 +1,59 @@
 from celery import shared_task
 from django.core.mail import send_mail
+
 from orders.models import Order
+from orders.tasks import send_order_confirmation_email
+
 
 @shared_task
 def payment_confirmed(order_id):
-    order = Order.objects.prefetch_related('items__product').get(id=order_id)
-    subject = f'Payment received for Order no. {order.id}'
+    """
+    Send the payment confirmation email first,
+    followed by the order confirmation email.
+    """
+    order = Order.objects.prefetch_related(
+        'items__product'
+    ).get(id=order_id)
+
     items_lines = '\n'.join(
         f' - {item.product.name} x{item.quantity} = ₹{item.get_cost()}'
         for item in order.items.all()
     )
-    message = (
+
+    payment_subject = f'Payment received for Order no. {order.id}'
+
+    payment_message = (
         f'Dear {order.first_name} {order.last_name},\n\n'
-        f'We have received your payment and your order is confirmed.\n'
-        f'Your order ID is {order.id}.\n\n'
-        f'Items ordered: \n{items_lines}\n\n'
-        f'Total amount paid: ₹{order.get_total_cost()}\n\n'
-        f'Shipping address:\n{order.address}\n{order.city}, {order.postal_code}\n\n'
-        f'Thank you for shopping with us!'
+        f'We have successfully received your payment.\n'
+        f'Your payment for Order ID {order.id} has been confirmed.\n\n'
+        f'Items ordered:\n'
+        f'{items_lines}\n\n'
+        f'Total amount paid: ₹{order.get_total_cost()}\n'
+        f'Payment ID: {order.razorpay_payment_id}\n\n'
+        f'This email confirms your payment transaction.\n'
+        f'Your order confirmation will follow in a separate email.\n\n'
+        f'Thank you for shopping with Woody!'
     )
-    return send_mail(
-        subject,
-        message,
-        None, # Use default from email
+
+    # First: send the payment confirmation email.
+    payment_mail_sent = send_mail(
+        payment_subject,
+        payment_message,
+        None,
         [order.email]
     )
+
+    # Stop if the payment email was not accepted by the email backend.
+    if payment_mail_sent != 1:
+        return {
+            'payment_confirmation_sent': False,
+            'order_confirmation_sent': False,
+        }
+
+    # Second: send the order confirmation email.
+    order_mail_sent = send_order_confirmation_email(order)
+
+    return {
+        'payment_confirmation_sent': True,
+        'order_confirmation_sent': order_mail_sent == 1,
+    }

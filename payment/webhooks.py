@@ -9,6 +9,9 @@ from django.db import transaction
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 
+from shop.models import Product
+from shop.recommender import Recommender
+
 from orders.models import Order
 from .tasks import payment_confirmed
 
@@ -86,7 +89,8 @@ def razorpay_webhook(request):
 
             # Validate the payment and Razorpay order
             if (
-                razorpay_order.get('status') != 'paid'
+                order.razorpay_order_id != razorpay_order_id
+                or razorpay_order.get('status') != 'paid'
                 or payment.get('status') != 'captured'
                 or payment.get('captured') is not True
                 or payment.get('order_id') != razorpay_order_id
@@ -123,6 +127,16 @@ def razorpay_webhook(request):
         return HttpResponse(status=404)
 
     if send_confirmation:
+        try:
+            product_ids = order.items.values_list('product_id', flat=True)
+            products = Product.objects.filter(id__in=product_ids)
+            Recommender().products_bought(products)
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception(
+                'Failed to record recommendation purchase for order %s',
+                order.id,
+            )
         payment_confirmed.delay(order.id)
 
     return HttpResponse(status=200)

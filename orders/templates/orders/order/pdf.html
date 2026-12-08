@@ -1,0 +1,191 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{% translate "Invoice" %} - Order {{ order.id }}</title>
+
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            color: #333;
+            font-size: 12px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #333;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        h2 {
+            font-size: 16px;
+            margin-top: 25px;
+        }
+
+        .invoice-info {
+            text-align: right;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .number {
+            text-align: right;
+        }
+
+        .total {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div>
+            <h1>{% translate "INVOICE" %}</h1>
+            <p>{% translate "Woody Online Store" %}</p>
+        </div>
+
+        <div class="invoice-info">
+            <p><strong>{% translate "Invoice Number:" %}</strong> {{ order.id }}</p>
+            <p>
+                <strong>{% translate "Date:" %}</strong>
+                {{ order.created|date:"d M Y" }}
+            </p>
+            <p class="status">
+                {% translate "Payment:" %}
+                {% if order.paid %}
+                    {% translate "PAID" %}
+                {% else %}
+                    {% translate "PENDING" %}
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <h2>{% translate "Customer Information" %}</h2>
+
+    <p>
+        <strong>{% translate "Name:" %}</strong>
+        {{ order.first_name }} {{ order.last_name }}
+    </p>
+
+    <p><strong>	{% translate "Email:" %}</strong> {{ order.email }}</p>
+    <p><strong>{% translate "Address:" %}</strong> {{ order.address }}</p>
+    <p>
+        <strong>{% translate "Location:" %}</strong>
+        {{ order.city }} - {{ order.postal_code }}
+    </p>
+
+    {% if order.razorpay_payment_id %}
+        <p>
+            <strong>{% translate "Razorpay Payment ID:" %}</strong>
+            {{ order.razorpay_payment_id }}
+        </p>
+    {% endif %}
+
+    <h2>{% translate "Order Items" %}</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>{% translate "Product" %}</th>
+                <th class="number">{% translate "Unit Price (INR)" %}</th>
+                <th class="number">{% translate "Quantity" %}</th>
+                <th class="number">{% translate "Total (INR)" %}</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in items %}
+                <tr>
+                    <td>{{ item.product }}</td>
+                    <td class="number">
+                        {{ item.price|floatformat:2 }}
+                    </td>
+                    <td class="number">{{ item.quantity }}</td>
+                    <td class="number">
+                        {{ item.get_cost|floatformat:2 }}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+
+        <tfoot>
+            {% if order.coupon %}
+                <tr>
+                    <td colspan="3" class="number">
+                        {% translate "Subtotal" %}
+                    </td>
+                    <td class="number">
+                        {{ order.get_total_cost_before_discount|floatformat:2 }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td colspan="3" class="number">
+                        {% blocktranslate with code=order.coupon.code discount=order.discount %}
+                            "{{ code }}" coupon ({{ discount }}% off)
+                        {% endblocktranslate %}
+                    </td>
+                    <td class="number">
+                        - {{ order.get_discount|floatformat:2 }}
+                    </td>
+                </tr>
+            {% endif %}
+            <tr>
+                <td colspan="3" class="number total">
+                    	{% translate "Order Total" %}
+                </td>
+                <td class="number total">
+                    {{ order.get_total_cost|floatformat:2 }}
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="footer">
+        <p>{% translate "Thank you for shopping with Woody!" %}</p>
+        <p>{% translate "This is a computer-generated invoice." %}</p>
+    </div>
+
+</body>
+</html>

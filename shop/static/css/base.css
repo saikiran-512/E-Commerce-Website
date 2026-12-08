@@ -258,7 +258,98 @@ ul.errorlist {
     background-clip: text;
     color: transparent;
 }
+/* Language switcher */
+#header .language-switcher {
+    margin-left: auto;
+    position: relative;
+}
 
+.language-switcher details {
+    position: relative;
+}
+
+.language-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    border-radius: var(--radius-pill);
+    background: var(--gradient-brand);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    box-shadow: var(--shadow-glow);
+    transition: transform .15s ease, box-shadow .2s ease;
+}
+
+.language-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.language-toggle:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(124, 58, 237, 0.3);
+}
+
+.language-arrow {
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    margin-top: -4px;
+    transition: transform .2s ease;
+    flex-shrink: 0;
+}
+
+.language-switcher details[open] .language-arrow {
+    transform: rotate(225deg);
+    margin-top: 4px;
+}
+
+.language-switcher details[open] .language-arrow {
+    transform: rotate(180deg);
+}
+
+.language-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    min-width: 145px;
+    padding: 6px;
+    margin: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    z-index: 20;
+}
+
+.language-menu .language-option {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    margin: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text);
+    box-shadow: none;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transform: none;
+}
+
+.language-menu .language-option:hover,
+.language-menu .language-option.active {
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    box-shadow: none;
+    transform: none;
+}
 #subheader {
     background: var(--gradient-brand);
     color: #fff;
@@ -539,6 +630,58 @@ ul.errorlist {
     line-height: 1.8;
     border-top: 1px solid var(--color-border);
     padding-top: 22px;
+}
+
+.product-detail input[type="number"],
+table.cart input[type="number"] {
+    appearance: auto;
+    -webkit-appearance: auto;
+    width: 100px;
+    max-width: 100px;
+    padding: 10px;
+}
+
+.product-detail input[type="number"]::-webkit-inner-spin-button,
+.product-detail input[type="number"]::-webkit-outer-spin-button,
+table.cart input[type="number"]::-webkit-inner-spin-button,
+table.cart input[type="number"]::-webkit-outer-spin-button {
+    opacity: 1;
+}
+
+/* Recommended products ("People who bought this also bought") */
+.recommendations {
+    margin-top: 32px;
+    border-top: 1px solid var(--color-border);
+    padding-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.recommendations h3 {
+    width: 100%;
+    font-size: 16px;
+    margin-bottom: 14px;
+}
+
+.recommendations .item {
+    width: 120px;
+    text-align: center;
+}
+
+.recommendations .item img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    display: block;
+}
+
+.recommendations .item p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.3;
 }
 
 /* Checkout layout */
