@@ -27,14 +27,14 @@ msgstr ""
 
 #: cart/templates/cart/detail.html:6 cart/templates/cart/detail.html:10
 msgid "Your shopping cart"
-msgstr ""
+msgstr "మీ కార్ట్ ఖాళీగా ఉంది"
 
 #: cart/templates/cart/detail.html:15
 #: orders/templates/admin/orders/order/detail.html:63
 #: orders/templates/orders/order/pdf.html:130
 #: payment/templates/payment/process.html:28
 msgid "Product"
-msgstr ""
+msgstr "ఉత్పత్తులు"
 
 #: cart/templates/cart/detail.html:18
 msgid "Unit price"
@@ -95,7 +95,7 @@ msgstr ""
 
 #: cart/templates/cart/detail.html:106
 msgid "Your cart is empty."
-msgstr ""
+msgstr "మీ కార్ట్ ఖాళీగా ఉంది"
 
 #: cart/templates/cart/detail.html:107
 msgid "Browse products"
@@ -107,11 +107,11 @@ msgstr ""
 
 #: myshop/settings.py:126
 msgid "English"
-msgstr ""
+msgstr "ఇంగ్లీష్"
 
 #: myshop/settings.py:127
 msgid "Telugu"
-msgstr ""
+msgstr "తెలుగు"
 
 #: orders/models.py:10
 msgid "first name"
@@ -424,23 +424,23 @@ msgstr[1] ""
 
 #: shop/templates/shop/base.html:29
 msgid "Your cart is empty"
-msgstr ""
+msgstr "మీ కార్ట్ ఖాళీగా ఉంది"
 
 #: shop/templates/shop/base.html:39
 msgid "your favourite little shop"
-msgstr ""
+msgstr "మీకు ఇష్టమైన చిన్న దుకాణం"
 
 #: shop/templates/shop/product/detail.html:28
 msgid "Add to cart"
-msgstr ""
+msgstr "కార్ట్‌లో చేర్చండి"
 
 #: shop/templates/shop/product/list.html:6
 msgid "Products"
-msgstr ""
+msgstr "ఉత్పత్తులు"
 
 #: shop/templates/shop/product/list.html:12
 msgid "Shop the good stuff ✨"
-msgstr ""
+msgstr "నచ్చిన వస్తువులను కొనండి ✨"
 
 #: shop/templates/shop/product/list.html:13
 msgid ""
@@ -450,24 +450,24 @@ msgstr ""
 
 #: shop/templates/shop/product/list.html:14
 msgid "Start shopping"
-msgstr ""
+msgstr "షాపింగ్ ప్రారంభించండి"
 
 #: shop/templates/shop/product/list.html:19
 msgid "All"
-msgstr ""
+msgstr "అన్నీ"
 
 #: shop/templates/shop/product/list.html:26
 msgid "All products"
-msgstr ""
+msgstr "అన్ని ఉత్పత్తులు"
 
 #: shop/templates/shop/product/list.html:37
 msgid "View"
-msgstr ""
+msgstr "చూడండి"
 
 #: shop/templates/shop/product/list.html:44
 msgid "No products found in this category yet."
-msgstr ""
+msgstr "ఈ విభాగంలో ఇంకా ఉత్పత్తులు ఏవీ లభించలేదు."
 
 #: shop/templates/shop/product/list.html:45
 msgid "See all products"
-msgstr ""
+msgstr "అన్ని ఉత్పత్తులను చూడండి"
