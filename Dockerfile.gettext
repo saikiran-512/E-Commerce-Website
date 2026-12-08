@@ -1,0 +1,24 @@
+
+FROM python:3.14-slim
+
+# Install GNU gettext and WeasyPrint system libraries
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        gettext \
+        libpango-1.0-0 \
+        libpangoft2-1.0-0 \
+        libharfbuzz-subset0 && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Install dependencies required by Woody's Django startup
+RUN pip install --no-cache-dir \
+    Django==5.2.19 \
+    python-decouple==3.8 \
+    celery==5.7.0 \
+    psycopg2-binary==2.9.13 \
+    Pillow==13.0.0 \
+    WeasyPrint==70.0 \
+    redis==8.2.0 \
+    razorpay==2.0.1

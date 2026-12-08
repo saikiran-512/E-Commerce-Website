@@ -1,4 +1,5 @@
-{% load static %}
+
+{% load i18n static %}
 <!DOCTYPE html>
 <html>
     <head>
@@ -17,10 +18,15 @@
                     {% if total_items > 0 %}
                         🛒
                         <a href="{% url 'cart:cart_detail' %}">
-                            {{ total_items }} item{{ total_items|pluralize }} · ₹{{ cart.get_total_price }}
+                            {% blocktranslate count items=total_items %}
+                                {{ items }} item
+                            {% plural %}
+                                {{ items }} items
+                            {% endblocktranslate %}
+                            · ₹{{ cart.get_total_price }}
                         </a>
                     {% elif not order %}
-                        🛒 Your cart is empty
+                        🛒 {% translate "Your cart is empty" %}
                     {% endif %}
                 {% endwith %}
             </div>
@@ -30,7 +36,7 @@
             {% endblock %}
         </div>
         <footer>
-            <span class="brand">Woody</span> · your favourite little shop
+            <span class="brand">Woody</span> · {% translate "your favourite little shop" %}
         </footer>
     </body>
 </html>

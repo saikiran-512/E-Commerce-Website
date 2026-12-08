@@ -1,14 +1,16 @@
-{% extends "shop/base.html" %}
 
-{% block title %}Payment successful{% endblock %}
+{% extends "shop/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Payment successful" %}{% endblock %}
 
 {% block content %}
     <div class="result-card success">
         <div class="icon">✓</div>
-        <h1>Payment successful</h1>
-        <p>Thanks for your order! We've sent a confirmation email with your order details.</p>
+        <h1>{% translate "Payment successful" %}</h1>
+        <p>{% translate "Thanks for your order! We've sent a confirmation email with your order details." %}</p>
         <div class="actions">
-            <a href="{% url 'shop:product_list' %}" class="button">Continue shopping</a>
+            <a href="{% url 'shop:product_list' %}" class="button">{% translate "Continue shopping" %}</a>
         </div>
     </div>
 {% endblock %}

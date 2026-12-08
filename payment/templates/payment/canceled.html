@@ -1,15 +1,17 @@
-{% extends "shop/base.html" %}
 
-{% block title %}Payment canceled{% endblock %}
+{% extends "shop/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Payment canceled" %}{% endblock %}
 
 {% block content %}
     <div class="result-card error">
         <div class="icon">✕</div>
-        <h1>Payment not completed</h1>
-        <p>Something went wrong, or the payment was canceled. You haven't been charged, and your order is still saved — you can try paying again.</p>
+        <h1>{% translate "Payment not completed" %}</h1>
+        <p>{% translate "Something went wrong, or the payment was canceled. You haven't been charged, and your order is still saved — you can try paying again." %}</p>
         <div class="actions">
-            <a href="{% url 'payment:process' %}" class="button">Try payment again</a>
-            <a href="{% url 'shop:product_list' %}" class="button light">Back to shop</a>
+            <a href="{% url 'payment:process' %}" class="button">{% translate "Try payment again" %}</a>
+            <a href="{% url 'shop:product_list' %}" class="button light">{% translate "Back to shop" %}</a>
         </div>
     </div>
 {% endblock %}

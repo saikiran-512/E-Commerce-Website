@@ -1,9 +1,9 @@
-
+{% load i18n %}
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Invoice - Order {{ order.id }}</title>
+    <title>{% translate "Invoice" %} - Order {{ order.id }}</title>
 
     <style>
         @page {
@@ -80,57 +80,57 @@
 
     <div class="header">
         <div>
-            <h1>INVOICE</h1>
-            <p>Woody Online Store</p>
+            <h1>{% translate "INVOICE" %}</h1>
+            <p>{% translate "Woody Online Store" %}</p>
         </div>
 
         <div class="invoice-info">
-            <p><strong>Invoice Number:</strong> {{ order.id }}</p>
+            <p><strong>{% translate "Invoice Number:" %}</strong> {{ order.id }}</p>
             <p>
-                <strong>Date:</strong>
+                <strong>{% translate "Date:" %}</strong>
                 {{ order.created|date:"d M Y" }}
             </p>
             <p class="status">
-                Payment:
+                {% translate "Payment:" %}
                 {% if order.paid %}
-                    PAID
+                    {% translate "PAID" %}
                 {% else %}
-                    PENDING
+                    {% translate "PENDING" %}
                 {% endif %}
             </p>
         </div>
     </div>
 
-    <h2>Customer Information</h2>
+    <h2>{% translate "Customer Information" %}</h2>
 
     <p>
-        <strong>Name:</strong>
+        <strong>{% translate "Name:" %}</strong>
         {{ order.first_name }} {{ order.last_name }}
     </p>
 
-    <p><strong>Email:</strong> {{ order.email }}</p>
-    <p><strong>Address:</strong> {{ order.address }}</p>
+    <p><strong>	{% translate "Email:" %}</strong> {{ order.email }}</p>
+    <p><strong>{% translate "Address:" %}</strong> {{ order.address }}</p>
     <p>
-        <strong>Location:</strong>
+        <strong>{% translate "Location:" %}</strong>
         {{ order.city }} - {{ order.postal_code }}
     </p>
 
     {% if order.razorpay_payment_id %}
         <p>
-            <strong>Razorpay Payment ID:</strong>
+            <strong>{% translate "Razorpay Payment ID:" %}</strong>
             {{ order.razorpay_payment_id }}
         </p>
     {% endif %}
 
-    <h2>Order Items</h2>
+    <h2>{% translate "Order Items" %}</h2>
 
     <table>
         <thead>
             <tr>
-                <th>Product</th>
-                <th class="number">Unit Price (INR)</th>
-                <th class="number">Quantity</th>
-                <th class="number">Total (INR)</th>
+                <th>{% translate "Product" %}</th>
+                <th class="number">{% translate "Unit Price (INR)" %}</th>
+                <th class="number">{% translate "Quantity" %}</th>
+                <th class="number">{% translate "Total (INR)" %}</th>
             </tr>
         </thead>
 
@@ -153,7 +153,7 @@
             {% if order.coupon %}
                 <tr>
                     <td colspan="3" class="number">
-                        Subtotal
+                        {% translate "Subtotal" %}
                     </td>
                     <td class="number">
                         {{ order.get_total_cost_before_discount|floatformat:2 }}
@@ -162,8 +162,9 @@
 
                 <tr>
                     <td colspan="3" class="number">
-                        "{{ order.coupon.code }}" coupon
-                        ({{ order.discount }}% off)
+                        {% blocktranslate with code=order.coupon.code discount=order.discount %}
+                            "{{ code }}" coupon ({{ discount }}% off)
+                        {% endblocktranslate %}
                     </td>
                     <td class="number">
                         - {{ order.get_discount|floatformat:2 }}
@@ -172,7 +173,7 @@
             {% endif %}
             <tr>
                 <td colspan="3" class="number total">
-                    Order Total
+                    	{% translate "Order Total" %}
                 </td>
                 <td class="number total">
                     {{ order.get_total_cost|floatformat:2 }}
@@ -182,8 +183,8 @@
     </table>
 
     <div class="footer">
-        <p>Thank you for shopping with Woody!</p>
-        <p>This is a computer-generated invoice.</p>
+        <p>{% translate "Thank you for shopping with Woody!" %}</p>
+        <p>{% translate "This is a computer-generated invoice." %}</p>
     </div>
 
 </body>

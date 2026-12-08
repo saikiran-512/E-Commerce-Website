@@ -1,5 +1,6 @@
+
 {% extends "shop/base.html" %}
-{% load static %}
+{% load i18n static %}
 
 {% block title %}
     {{ product.name }}
@@ -24,14 +25,14 @@
                 <input type="hidden" name="quantity" value="1">
                 {{ cart_product_form.override }}
 
-                <input type="submit" value="Add to cart 🛒">
+                <input type="submit" value="{% translate 'Add to cart' %} 🛒">
             </form>
             <div class="description">
                 {{ product.description|linebreaks }}
             </div>
             {% if recommended_products %}
                 <div class="recommendations">
-                    <h3>People who bought this also bought</h3>
+                    <h3>{% translate "People who bought this also bought" %}</h3>
                     {% for p in recommended_products %}
                         <div class="item">
                             <a href="{{ p.get_absolute_url }}">

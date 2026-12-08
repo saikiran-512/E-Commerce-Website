@@ -1,17 +1,23 @@
-{% extends "shop/base.html" %}
-{% load static %}
 
-{% block title %}Pay your order{% endblock %}
+{% extends "shop/base.html" %}
+{% load i18n static %}
+
+{% translate "Confirming payment…" as confirming_payment %}
+{% translate "Pay securely with Razorpay" as pay_securely %}
+{% translate "Opening secure checkout…" as opening_checkout %}
+{% translate "Preparing payment…" as preparing_payment %}
+
+{% block title %}{% translate "Pay your order" %}{% endblock %}
 
 {% block content %}
-    <h1>Payment</h1>
+    <h1>{% translate "Payment" %}</h1>
 
     <div class="steps">
-        <div class="step done"><span class="dot">1</span> Cart</div>
+        <div class="step done"><span class="dot">1</span> {% translate "Cart" %}</div>
         <div class="sep"></div>
-        <div class="step done"><span class="dot">2</span> Shipping details</div>
+        <div class="step done"><span class="dot">2</span> {% translate "Shipping details" %}</div>
         <div class="sep"></div>
-        <div class="step active"><span class="dot">3</span> Payment</div>
+        <div class="step active"><span class="dot">3</span> {% translate "Payment" %}</div>
     </div>
 
     <div class="payment-summary">
@@ -19,10 +25,10 @@
             <table class="cart">
                 <thead>
                     <tr>
-                        <th>Product</th>
-                        <th class="text-right">Price</th>
-                        <th class="text-right">Qty</th>
-                        <th class="text-right">Total</th>
+                        <th>{% translate "Product" %}</th>
+                        <th class="text-right">{% translate "Price" %}</th>
+                        <th class="text-right">{% translate "Quantity" %}</th>
+                        <th class="text-right">{% translate "Total" %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -39,15 +45,16 @@
                     {% endfor %}
                     {% if order.coupon %}
                         <tr class="subtotal">
-                            <td colspan="3">Subtotal</td>
+                            <td colspan="3">{% translate "Subtotal" %}</td>
                             <td class="num">
                                 ₹{{ order.get_total_cost_before_discount|floatformat:2 }}
                             </td>
                         </tr>
                         <tr>
                             <td colspan="3">
-                                "{{ order.coupon.code }}" coupon
-                                ({{ order.discount }}% off)
+                                {% blocktranslate with code=order.coupon.code discount=order.discount %}
+                                    "{{ code }}" coupon ({{ discount }}% off)
+                                {% endblocktranslate %}
                             </td>
                             <td class="num neg">
                                 - ₹{{ order.get_discount|floatformat:2 }}
@@ -55,7 +62,7 @@
                         </tr>
                     {% endif %}
                     <tr class="total">
-                        <td colspan="3">Total</td>
+                        <td colspan="3">{% translate "Total" %}</td>
                         <td class="num">₹{{ order.get_total_cost|floatformat:2 }}</td>
                     </tr>
                 </tbody>
@@ -64,7 +71,11 @@
 
         <div class="payment-action">
             <div class="amount">₹{{ order.get_total_cost }}</div>
-            <p class="note">Order #{{ order.id }} · {{ order.email }}</p>
+            <p class="note">
+                {% blocktranslate with order_id=order.id email=order.email %}
+                    Order #{{ order_id }} · {{ email }}
+                {% endblocktranslate %}
+            </p>
 
             {% if razorpay_order_id %}
                 <form id="payment-verification-form"
@@ -76,7 +87,7 @@
                         <input type="hidden" name="razorpay_signature" id="razorpay_signature">
 
                         <button type="button" id="razorpay-button" class="btn-block">
-                            Pay securely with Razorpay
+                            {{ pay_securely }}
                         </button>
                 </form>
 
@@ -95,7 +106,7 @@
 
                         "handler": function (response) {
                             payButton.disabled = true;
-                            payButton.textContent = 'Confirming payment…';
+                            payButton.textContent = '{{ confirming_payment|escapejs }}';
                             document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
                             document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
                             document.getElementById('razorpay_signature').value = response.razorpay_signature;
@@ -104,7 +115,7 @@
                         "modal": {
                             "ondismiss": function () {
                                 payButton.disabled = false;
-                                payButton.textContent = 'Pay securely with Razorpay';
+                                payButton.textContent = '{{ pay_securely|escapejs }}';
                             }
                         }
                     };
@@ -114,18 +125,18 @@
                     payButton.onclick = function (event) {
                         event.preventDefault();
                         payButton.disabled = true;
-                        payButton.textContent = 'Opening secure checkout…';
+                        payButton.textContent = '{{ opening_checkout|escapejs }}';
                         razorpay.open();
                     };
                 </script>
             {% else %}
-                <form action="{% url 'payment:process' %}" method="post" onsubmit="this.querySelector('input[type=submit]').disabled=true; this.querySelector('input[type=submit]').value='Preparing payment…';">
+                <form action="{% url 'payment:process' %}" method="post" onsubmit="this.querySelector('input[type=submit]').disabled=true; this.querySelector('input[type=submit]').value='{{ preparing_payment|escapejs }}';">
                     {% csrf_token %}
-                    <input type="submit" class="btn-block" value="Pay now">
+                    <input type="submit" class="btn-block" value="{% translate 'Pay now' %}">
                 </form>
             {% endif %}
 
-            <p class="secure-note">🔒 Payments are processed securely by Razorpay</p>
+            <p class="secure-note">🔒 {% translate "Payments are processed securely by Razorpay" %}</p>
         </div>
     </div>
 {% endblock %}
