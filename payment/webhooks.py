@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import json
+import logging
 
 from decimal import Decimal
 
@@ -15,6 +16,8 @@ from shop.recommender import Recommender
 from orders.models import Order
 from .tasks import payment_confirmed
 
+
+logger = logging.getLogger(__name__)
 
 @csrf_exempt
 def razorpay_webhook(request):
@@ -101,8 +104,16 @@ def razorpay_webhook(request):
                 or payment.get('currency') != 'INR'
                 or receipt != f'order_{order.id}'
             ):
+                logger.warning(
+                    'Webhook 400 for local order %s: rzp_order_match=%s, '
+                    'order_status=%s, payment_status=%s, amount_match=%s',
+                    order.id,
+                    order.razorpay_order_id == razorpay_order_id,
+                    razorpay_order.get('status'),
+                    payment.get('status'),
+                    payment.get('amount') == expected_amount,
+                )
                 return HttpResponse(status=400)
-
             # Mark the order as paid and store its Razorpay payment ID
             if not order.paid:
                 order.paid = True
@@ -121,6 +132,10 @@ def razorpay_webhook(request):
                 order.save(update_fields=['razorpay_payment_id'])
 
             elif order.razorpay_payment_id != razorpay_payment_id:
+                logger.warning(
+                    'Webhook 400 for local order %s: different payment ID',
+                    order.id,
+                )
                 return HttpResponse(status=400)
 
     except Order.DoesNotExist:
