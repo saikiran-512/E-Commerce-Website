@@ -8,11 +8,18 @@ from cart.forms import CartAddProductForm
 
 def product_list(request, category_slug=None):
     category = None
+    language = request.LANGUAGE_CODE
     categories = Category.objects.all()
     products = Product.objects.filter(available=True)
+
     if category_slug:
-        category = get_object_or_404(Category, slug=category_slug)
+        category = get_object_or_404(
+            Category,
+            translations__language_code=language,
+            translations__slug=category_slug
+        )
         products = products.filter(categories=category).distinct()
+
     return render(
         request,
         'shop/product/list.html',
@@ -26,16 +33,24 @@ def product_list(request, category_slug=None):
 logger = logging.getLogger(__name__)
 
 def product_detail(request, id, slug):
+    language = request.LANGUAGE_CODE
     product = get_object_or_404(
-        Product, id=id, slug=slug, available=True
+        Product,
+        id=id,
+        translations__language_code=language,
+        translations__slug=slug
+        available=True
     )
+
     cart_product_form = CartAddProductForm()
     r = Recommender()
     recommended_products = []
+
     try:
-        recommended_products = Recommender().suggest_products_for([product], 4)
+        recommended_products = r.suggest_products_for([product], 4)
     except RedisError:
         logger.warning('Recommender unavailable for product %s', product.id)
+
     return render(
         request,
         'shop/product/detail.html',
