@@ -148,7 +148,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='categorytranslation',
             name='master',
-            field=parler.fields.TranslationsForeignKey(
+            field=models.ForeignKey(
                 editable=False,
                 null=True,
                 on_delete=django.db.models.deletion.CASCADE,
@@ -159,7 +159,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='producttranslation',
             name='master',
-            field=parler.fields.TranslationsForeignKey(
+            field=models.ForeignKey(
                 editable=False,
                 null=True,
                 on_delete=django.db.models.deletion.CASCADE,
@@ -204,5 +204,27 @@ class Migration(migrations.Migration):
         migrations.RemoveField(
             model_name='product',
             name='slug',
+        ),
+        migrations.AlterField(
+            model_name='categorytranslation',
+            name='master',
+            field=parler.fields.TranslationsForeignKey(
+                editable=False,
+                null=True,
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name='translations',
+                to='shop.category',
+            ),
+        ),
+        migrations.AlterField(
+            model_name='producttranslation',
+            name='master',
+            field=parler.fields.TranslationsForeignKey(
+                editable=False,
+                null=True,
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name='translations',
+                to='shop.product',
+            ),
         ),
     ]

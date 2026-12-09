@@ -1,10 +1,12 @@
 
-Django~=5.2.0
-Pillow~=13.0.0
-celery~=5.7.0
-flower~=2.2.0
-python-decouple~=3.8
-psycopg2-binary~=2.9.13
-razorpay~=2.0.1
-WeasyPrint~=70.0
-redis~=8.2.0
+Django==5.2.0
+django-rosetta==0.10.4
+django-parler==2.4
+Pillow==13.0.0
+celery==5.7.0
+flower==2.2.0
+python-decouple==3.8
+psycopg2-binary==2.9.13
+razorpay==2.0.1
+WeasyPrint==70.0
+redis==8.2.0
