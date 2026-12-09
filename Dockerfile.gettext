@@ -15,6 +15,7 @@ WORKDIR /app
 # Install dependencies required by Woody's Django startup
 RUN pip install --no-cache-dir \
     Django==5.2.19 \
+    django-rosetta==0.10.4 \
     python-decouple==3.8 \
     celery==5.7.0 \
     psycopg2-binary==2.9.13 \
