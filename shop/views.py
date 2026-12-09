@@ -38,7 +38,7 @@ def product_detail(request, id, slug):
         Product,
         id=id,
         translations__language_code=language,
-        translations__slug=slug
+        translations__slug=slug,
         available=True
     )
 
