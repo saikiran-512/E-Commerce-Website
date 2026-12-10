@@ -41,7 +41,7 @@ def payment_process(request):
         try:
             razorpay_order = client.order.create(data=data)
         except razorpay.errors.BadRequestError:
-            logger.warning('Razorpay rejected order creation for order %s',order.id)
+            logger.exception('Razorpay rejected order creation for order %s',order.id)
             return redirect('payment:canceled')
         except Exception:
             logger.exception('Razorpay order creation failed for order %s', order.id)
