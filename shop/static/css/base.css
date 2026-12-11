@@ -268,29 +268,30 @@ ul.errorlist {
     position: relative;
 }
 
-.language-toggle {
+#header .language-toggle {
+    width: 40px;
+    height: 40px;
+    padding: 0;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 9px 16px;
-    border-radius: var(--radius-pill);
-    background: var(--gradient-brand);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    list-style: none;
-    box-shadow: var(--shadow-glow);
-    transition: transform .15s ease, box-shadow .2s ease;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-primary);
+    border: 1px solid var(--color-border);
+    box-shadow: none;
 }
 
-.language-toggle::-webkit-details-marker {
-    display: none;
+#header .language-toggle:hover {
+    background: var(--color-primary-light);
+    transform: none;
+    box-shadow: none;
 }
 
-.language-toggle:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(124, 58, 237, 0.3);
+#header .language-toggle {
+    font-size: 0;
+    gap: 0;
+    padding: 0;
 }
 
 .language-arrow {
@@ -948,4 +949,226 @@ footer .brand {
     table.cart td.num {
         text-align: left;
     }
+}
+
+/* Header account menu */
+
+#header .header-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#header .language-switcher {
+    margin-left: 0;
+}
+
+.account-switcher details {
+    position: relative;
+}
+
+.account-toggle {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-primary);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    box-shadow: var(--shadow-sm);
+}
+
+.account-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.account-icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.account-arrow {
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    margin-top: -4px;
+}
+
+.account-switcher details[open] .account-arrow {
+    transform: rotate(225deg);
+    margin-top: 4px;
+}
+
+.account-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    min-width: 190px;
+    padding: 7px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    z-index: 20;
+}
+
+.account-menu-status {
+    padding: 9px 12px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.account-menu form {
+    margin: 0;
+}
+
+.account-menu .account-menu-option {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    margin: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text);
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transform: none;
+}
+
+.account-menu .account-menu-option:hover {
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    box-shadow: none;
+    transform: none;
+}
+
+/* Compact right-side header icons */
+
+#header .header-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+}
+
+#header .language-switcher {
+    margin-left: 0;
+}
+
+#header .account-switcher,
+#header .language-switcher {
+    position: relative;
+}
+
+/* Circular header icons matching Woody's theme */
+
+#header .header-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--color-primary);
+
+    background:
+        linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+        var(--gradient-brand) border-box;
+
+    border: 1.8px solid transparent;
+    border-radius: 50%;
+
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    list-style: none;
+
+    transition: all .2s ease;
+}
+
+#header .header-icon::-webkit-details-marker {
+    display: none;
+}
+
+#header .header-icon:hover {
+    background: var(--gradient-brand);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-glow);
+}
+
+#header .header-icon svg {
+    display: block;
+    flex-shrink: 0;
+}
+/* Dropdown positioning */
+
+#header .account-menu,
+#header .language-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 170px;
+    padding: 7px;
+    margin: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    z-index: 20;
+}
+
+#header .account-menu form {
+    margin: 0;
+}
+
+#header .account-menu-status {
+    padding: 9px 12px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+#header .account-menu-option {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    margin: 0;
+    background: transparent;
+    color: var(--color-text);
+    border: none;
+    border-radius: var(--radius-sm);
+    box-shadow: none;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transform: none;
+}
+
+#header .account-menu-option:hover {
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    box-shadow: none;
+    transform: none;
 }

@@ -12,30 +12,120 @@
         <div id="header">
             <a href="/" class="logo">Woody</a>
 
-            {% get_current_language as CURRENT_LANGUAGE %}
-            {% get_available_languages as LANGUAGES %}
+            <div class="header-actions">
 
-            <div class="language-switcher">
-                <details>
-                    <summary class="language-toggle">
-                        {% translate "Change language" %}
-                        <span class="language-arrow"></span>
-                    </summary>
+                <!-- Customer profile icon -->
+                <div class="account-switcher">
+                    <details>
+                        <summary class="header-icon"
+                                aria-label="{% translate 'Account' %}"
+                                title="{% translate 'Account' %}">
+                            <svg viewBox="0 0 40 40"
+                                width="38"
+                                height="38"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="20" cy="11" r="7"
+                                        stroke="currentColor"
+                                        stroke-width="3.5"/>
+                                <path d="M5 35C5 26.5 11 21 20 21
+                                        C29 21 35 26.5 35 35"
+                                    stroke="currentColor"
+                                    stroke-width="3.5"
+                                    stroke-linecap="round"/>
+                            </svg>
+                        </summary>
 
-                    <form action="{% url 'set_language' %}" method="post" class="language-menu">
-                        {% csrf_token %}
+                        <div class="account-menu">
+                            {% if user.is_authenticated %}
 
-                        {% for language_code, language_name in LANGUAGES %}
-                            <button
-                                type="submit"
-                                name="language"
-                                value="{{ language_code }}"
-                                class="language-option {% if language_code == CURRENT_LANGUAGE %}active{% endif %}">
-                                {{ language_name }}
-                            </button>
-                        {% endfor %}
-                    </form>
-                </details>
+                                <p class="account-menu-status">
+                                    {{ user.username }}
+                                </p>
+
+                                <form method="post"
+                                    action="{% url 'accounts:logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="account-menu-option">
+                                        {% translate "Log out" %}
+                                    </button>
+                                </form>
+
+                            {% else %}
+
+                                <a href="{% url 'accounts:login' %}"
+                                class="account-menu-option">
+                                    {% translate "Log in" %}
+                                </a>
+
+                                <a href="{% url 'accounts:register' %}"
+                                class="account-menu-option">
+                                    {% translate "Register" %}
+                                </a>
+
+                            {% endif %}
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Language / translation icon -->
+                {% get_current_language as CURRENT_LANGUAGE %}
+                {% get_available_languages as LANGUAGES %}
+
+                <div class="language-switcher">
+                    <details>
+                        <summary class="header-icon"
+                                aria-label="{% translate 'Change language' %}"
+                                title="{% translate 'Change language' %}">
+                            <svg viewBox="0 0 40 40"
+                                width="40"
+                                height="40"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+
+                                <rect x="3" y="5" width="24" height="24"
+                                    rx="5"
+                                    stroke="currentColor"
+                                    stroke-width="3.5"/>
+
+                                <path d="M9 13h12M15 13c0 6-3 9-6 11
+                                        M12 17c2 3 4 5 8 6"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                    stroke-linecap="round"/>
+
+                                <path d="M20 21h14v13H20z"
+                                    fill="var(--color-bg)"
+                                    stroke="currentColor"
+                                    stroke-width="3"
+                                    stroke-linejoin="round"/>
+
+                                <path d="M25 25v5m5-5h-6m1 3h5"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"/>
+                            </svg>
+                        </summary>
+
+                        <form action="{% url 'set_language' %}"
+                            method="post"
+                            class="language-menu">
+                            {% csrf_token %}
+
+                            {% for language_code, language_name in LANGUAGES %}
+                                <button
+                                    type="submit"
+                                    name="language"
+                                    value="{{ language_code }}"
+                                    class="language-option {% if language_code == CURRENT_LANGUAGE %}active{% endif %}">
+                                    {{ language_name }}
+                                </button>
+                            {% endfor %}
+                        </form>
+                    </details>
+                </div>
+
             </div>
         </div>
         <div id="subheader">
