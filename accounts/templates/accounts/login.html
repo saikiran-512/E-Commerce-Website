@@ -1,0 +1,55 @@
+{% extends "shop/base.html" %}
+{% load i18n %}
+
+{% block title %}
+    {% translate "Login" %}
+{% endblock %}
+
+{% block content %}
+
+<div class="order-form" style="max-width: 560px; margin: 0 auto;">
+
+    <h1>{% translate "Login to Woody" %}</h1>
+
+    <p>{% translate "Welcome back! Please enter your credentials." %}</p>
+
+    {% if form.errors %}
+        <p class="errorlist">
+            {% translate "Your username or password is incorrect. Please try again." %}
+        </p>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        <p style="margin-top: 24px;">
+            <input
+                type="submit"
+                class="btn-block"
+                value="{% translate 'Login' %}"
+            >
+        </p>
+    </form>
+
+    <p>
+        <a href="{% url 'accounts:password_reset' %}">
+            {% translate "Forgot your password?" %}
+        </a>
+    </p>
+
+    <p>
+        {% translate "Don't have an account?" %}
+        <a href="{% url 'accounts:register' %}">
+            {% translate "Register here" %}
+        </a>
+    </p>
+
+</div>
+
+{% endblock %}

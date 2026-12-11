@@ -199,3 +199,8 @@ RAZORPAY_WEBHOOK_SECRET = config(
 REDIS_HOST = 'localhost'
 REDIS_PORT = 6379
 REDIS_DB = 1
+
+# Login page settings
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'shop:product_list'
+LOGOUT_REDIRECT_URL = 'shop:product_list'
