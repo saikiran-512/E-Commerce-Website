@@ -24,6 +24,7 @@ urlpatterns = [
 # Language-prefixed URLs
 urlpatterns += i18n_patterns(
     path('admin/', admin.site.urls),
+    path(_('accounts/'), include('accounts.urls', namespace='accounts')),
     path(_('cart/'), include('cart.urls', namespace='cart')),
     path(_('orders/'), include('orders.urls', namespace='orders')),
     path(_('payment/'), include('payment.urls', namespace='payment')),

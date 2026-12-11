@@ -1,0 +1,30 @@
+{% extends "shop/base.html" %}
+{% load i18n %}
+
+{% block title %}
+    {% translate "Registration successful" %}
+{% endblock %}
+
+{% block content %}
+
+<div class="result-card success">
+
+    <div class="icon">✓</div>
+
+    <h1>{% translate "Welcome to Woody!" %}</h1>
+
+    <p>
+        {% blocktranslate with username=new_user.username %}
+            Your account has been successfully created, {{ username }}.
+        {% endblocktranslate %}
+    </p>
+
+    <div class="actions">
+        <a href="{% url 'shop:product_list' %}" class="button">
+            {% translate "Start shopping" %}
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}
