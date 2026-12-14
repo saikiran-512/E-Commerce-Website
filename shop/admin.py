@@ -17,6 +17,7 @@ class ProductAdmin(TranslatableAdmin):
         'category_list',
         'slug',
         'price',
+        'stock',
         'available',
         'created',
         'updated',
@@ -29,7 +30,7 @@ class ProductAdmin(TranslatableAdmin):
         'categories',
     ]
 
-    list_editable = ['price', 'available']
+    list_editable = ['price', 'stock', 'available']
 
     filter_horizontal = ['categories']
 

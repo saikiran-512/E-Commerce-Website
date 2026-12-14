@@ -2,11 +2,12 @@ import logging
 from redis.exceptions import RedisError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.contrib import messages
 from shop.models import Product
 from shop.recommender import Recommender
+from coupons.forms import CouponApplyForm
 from .cart import Cart
 from .forms import CartAddProductForm
-from coupons.forms import CouponApplyForm
 
 
 @require_POST
@@ -16,11 +17,28 @@ def cart_add(request, product_id):
     form = CartAddProductForm(request.POST)
     if form.is_valid():
         cd = form.cleaned_data
-        cart.add(
-            product=product,
-            quantity=cd['quantity'],
-            override_quantity=cd['override']
+
+        product_id = str(product.id)
+        current_quantity = cart.cart.get(
+            product_id, {}
+        ).get('quantity', 0)
+
+        requested_quantity = (
+            cd['quantity']
+            if cd['override']
+            else current_quantity + cd['quantity']
         )
+        if product.stock == 0:
+            messages.error(
+                request,
+                f'{product.name} is currently out of stock.'
+            )
+        else:
+            cart.add(
+                product=product,
+                quantity=cd['quantity'],
+                override_quantity=cd['override']
+            )
     return redirect('cart:cart_detail')
 
 @require_POST

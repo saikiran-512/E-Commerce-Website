@@ -106,6 +106,16 @@
             </div>
         </div>
         <div id="content">
+            {% if messages %}
+                <div class="messages" role="status">
+                    {% for message in messages %}
+                        <p class="{{ message.tags }}">
+                            {{ message }}
+                        </p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
             {% block content %}
             {% endblock %}
         </div>
