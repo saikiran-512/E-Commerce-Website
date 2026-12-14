@@ -2,7 +2,7 @@ import logging
 from redis.exceptions import RedisError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-from django.contrib import messages
+from django.contrib import messages as django_messages
 from shop.models import Product
 from shop.recommender import Recommender
 from coupons.forms import CouponApplyForm
@@ -15,12 +15,13 @@ def cart_add(request, product_id):
     cart = Cart(request)
     product = get_object_or_404(Product, id=product_id, available=True)
     form = CartAddProductForm(request.POST)
+
     if form.is_valid():
         cd = form.cleaned_data
+        product_key = str(product.id)
 
-        product_id = str(product.id)
         current_quantity = cart.cart.get(
-            product_id, {}
+            product_key, {}
         ).get('quantity', 0)
 
         requested_quantity = (
@@ -28,18 +29,42 @@ def cart_add(request, product_id):
             if cd['override']
             else current_quantity + cd['quantity']
         )
-        if product.stock == 0:
-            messages.error(
+
+        if product.stock <= 0:
+            django_messages.error(
                 request,
-                f'{product.name} is currently out of stock.'
+                f'Sorry, {product.name} is currently out of stock.',
             )
-        else:
-            cart.add(
-                product=product,
-                quantity=cd['quantity'],
-                override_quantity=cd['override']
+            return redirect(product.get_absolute_url())
+
+        if requested_quantity > product.stock:
+            remaining = max(product.stock - current_quantity, 0)
+
+            if remaining > 0:
+                messages = (
+                    f'Only {remaining} more item(s) of {product.name}'
+                    f'can be added to your cart.'
+                )
+            else:
+                messages = (
+                    f'You already have the maximum available quantity '
+                    f'of {product.name} in your cart.'
+                )
+
+            django_messages.warning(
+                request,
+                messages,
+                extra_tags='stock'
             )
+            return redirect(product.get_absolute_url())
+
+        cart.add(
+            product=product,
+            quantity=cd['quantity'],
+            override_quantity=cd['override']
+        )
     return redirect('cart:cart_detail')
+
 
 @require_POST
 def cart_remove(request, product_id):

@@ -19,14 +19,100 @@
             {% endfor %}
             <h1>{{ product.name }}</h1>
             <p class="price">₹{{ product.price }}</p>
-            <form action="{% url 'cart:cart_add' product.id %}" method="post">
-                {% csrf_token %}
+            {% if max_addable_quantity > 0 %}
+                <div id="add-to-cart-section">
+                    <button type="button" id="show-quantity-selector"
+                            class="button">
+                        {% translate "Add to cart" %} 🛒
+                    </button>
 
-                <input type="hidden" name="quantity" value="1">
-                {{ cart_product_form.override }}
+                    <form id="quantity-selector"
+                        action="{% url 'cart:cart_add' product.id %}"
+                        method="post"
+                        hidden>
+                        {% csrf_token %}
 
-                <input type="submit" value="{% translate 'Add to cart' %} 🛒">
-            </form>
+                        <label for="product-quantity">
+                            {% translate "Quantity" %}
+                        </label>
+
+                        <div class="quantity-controls">
+                            <button type="button" id="decrease-quantity">−</button>
+
+                            <input
+                                type="number"
+                                id="product-quantity"
+                                name="quantity"
+                                value="1"
+                                min="1"
+                                max="{{ max_addable_quantity }}"
+                                required
+                            >
+
+                            <button type="button" id="increase-quantity">+</button>
+                        </div>
+
+                        <input type="hidden" name="override" value="">
+
+                        <p class="stock-info">
+                            {{ remaining_stock }} {% translate "additional items available" %}
+                        </p>
+
+                        <button type="submit" class="button">
+                            {% translate "Proceed" %} →
+                        </button>
+                    </form>
+                </div>
+            {% else %}
+                <p class="stock-warning">
+                    {% translate "No additional stock available." %}
+                </p>
+            {% endif %}
+            <script>
+                
+                const showButton = document.getElementById(
+                    'show-quantity-selector'
+                );
+                const quantityForm = document.getElementById(
+                    'quantity-selector'
+                );
+                const quantityInput = document.getElementById(
+                    'product-quantity'
+                );
+
+                if (showButton && quantityForm && quantityInput) {
+                    const minimum = 1;
+                    const maximum = Number(quantityInput.max);
+
+                    showButton.addEventListener('click', () => {
+                        showButton.hidden = true;
+                        quantityForm.hidden = false;
+                    });
+
+                    document.getElementById('decrease-quantity')
+                        .addEventListener('click', () => {
+                            const current = Number(quantityInput.value) || minimum;
+                            quantityInput.value = Math.max(minimum, current - 1);
+                        });
+
+                    document.getElementById('increase-quantity')
+                        .addEventListener('click', () => {
+                            const current = Number(quantityInput.value) || minimum;
+                            quantityInput.value = Math.min(maximum, current + 1);
+                        });
+
+                    quantityInput.addEventListener('input', () => {
+                        let value = Number(quantityInput.value);
+
+                        if (!Number.isFinite(value)) return;
+
+                        quantityInput.value = Math.min(
+                            maximum,
+                            Math.max(minimum, Math.floor(value))
+                        );
+                    });
+                }
+            </script>
             <div class="description">
                 {{ product.description|linebreaks }}
             </div>

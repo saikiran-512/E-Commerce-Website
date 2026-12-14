@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, render
 from .models import Category, Product
 from .recommender import Recommender
 from cart.forms import CartAddProductForm
+from cart.cart import Cart
 
 
 def product_list(request, category_slug=None):
