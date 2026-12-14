@@ -1192,6 +1192,14 @@ footer .brand {
     transition: all .15s ease;
 }
 
+summary.icon-btn {
+    cursor: pointer;
+}
+
+summary.icon-btn::-webkit-details-marker {
+    display: none;
+}
+
 .icon-btn:hover {
     background: var(--gradient-brand);
     color: #fff;

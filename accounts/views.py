@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
 
 from .forms import UserRegistrationForm
 from .models import Profile
@@ -27,3 +28,7 @@ def register(request):
         'accounts/register.html',
         {'form': form}
     )
+
+@login_required
+def profile(request):
+    return render(request, 'accounts/profile.html')
