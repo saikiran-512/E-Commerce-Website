@@ -31,32 +31,44 @@ def cart_add(request, product_id):
         )
 
         if product.stock <= 0:
-            django_messages.error(
-                request,
-                f'Sorry, {product.name} is currently out of stock.',
+            warning = (
+                f'Sorry, {product.name} is currently out of stock.'
             )
-            return redirect(product.get_absolute_url())
+            django_messages.warning(
+                request,
+                warning,
+                extra_tags=f'stock-{product.id}'
+            )
+            return redirect('cart:cart_detail')
 
         if requested_quantity > product.stock:
-            remaining = max(product.stock - current_quantity, 0)
-
-            if remaining > 0:
-                messages = (
-                    f'Only {remaining} more item(s) of {product.name}'
-                    f'can be added to your cart.'
+            if cd['override']:
+                warning = (
+                    f'Only {product.stock} item(s) of {product.name} '
+                    f'are currently available. Please adjust the quantity.'
                 )
             else:
-                messages = (
-                    f'You already have the maximum available quantity '
-                    f'of {product.name} in your cart.'
+                remaining = max(
+                    product.stock - current_quantity, 0
                 )
+
+                if remaining > 0:
+                    warning = (
+                        f'You can add only {remaining} more item(s) '
+                        f'of {product.name}.'
+                    )
+                else:
+                    warning = (
+                        f'You already have the maximum available quantity '
+                        f'of {product.name} in your cart.'
+                    )
 
             django_messages.warning(
                 request,
-                messages,
-                extra_tags='stock'
+                warning,
+                extra_tags=f'stock-{product.id}'
             )
-            return redirect(product.get_absolute_url())
+            return redirect('cart:cart_detail')
 
         cart.add(
             product=product,

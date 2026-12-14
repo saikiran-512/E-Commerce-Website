@@ -106,16 +106,18 @@
             </div>
         </div>
         <div id="content">
-            {% if messages %}
-                <div class="messages" role="status">
-                    {% for message in messages %}
+        {% if messages %}
+            <div class="messages" role="status">
+                {% for message in messages %}
+                    {% if message.extra_tags|slice:":6" != "stock-" %}
                         <p class="{{ message.tags }}">
                             {{ message }}
                         </p>
-                    {% endfor %}
-                </div>
-            {% endif %}
-            
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% endif %}
+
             {% block content %}
             {% endblock %}
         </div>

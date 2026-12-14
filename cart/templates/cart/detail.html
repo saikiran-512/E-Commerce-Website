@@ -38,6 +38,16 @@
                                         <input type="submit" value="{% translate 'Update' %}">
                                     </noscript>
                                 </form>
+
+                                {% with product_id=product.id|stringformat:"s" %}
+                                    {% for message in messages %}
+                                        {% if message.extra_tags|slice:":6" == "stock-" and message.extra_tags|slice:"6:" == product_id %}
+                                            <p class="stock-warning">
+                                                {{ message }}
+                                            </p>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endwith %}
                             </td>
                             <td>
                                 <form action="{% url 'cart:cart_remove' product.id %}" method="post">

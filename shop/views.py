@@ -43,6 +43,18 @@ def product_detail(request, id, slug):
         available=True
     )
 
+    cart = Cart(request)
+
+    current_cart_quantity = cart.cart.get(
+        str(product.id), {}
+    ).get('quantity', 0)
+
+    remaining_stock = max(
+        product.stock - current_cart_quantity, 0
+    )
+
+    max_addable_quantity = min(remaining_stock, 20)
+
     cart_product_form = CartAddProductForm()
     r = Recommender()
     recommended_products = []
@@ -59,5 +71,7 @@ def product_detail(request, id, slug):
             'product': product,
             'cart_product_form': cart_product_form,
             'recommended_products': recommended_products,
+            'remaining_stock': remaining_stock,
+            'max_addable_quantity': max_addable_quantity,
         }
     )
