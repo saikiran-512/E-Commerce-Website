@@ -10,4 +10,5 @@ urlpatterns = [
     path('verify/', views.verify_payment, name='verify'),
     path(_('completed/'), views.payment_completed, name='completed'),
     path(_('canceled/'), views.payment_canceled, name='canceled'),
+    path(_('refund-pending/'), views.payment_refund_pending, name='refund_pending'),
 ]

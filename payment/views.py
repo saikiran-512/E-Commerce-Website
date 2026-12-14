@@ -2,15 +2,15 @@ import logging
 import razorpay
 from decimal import Decimal
 from django.conf import settings
+from django.utils import timezone
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from orders.models import Order
-from shop.models import Product
-from shop.recommender import Recommender
-from .tasks import payment_confirmed
+from .tasks import payment_confirmed, refund_late_payment_task
 
 
 logger = logging.getLogger(__name__)
+
 
 def payment_process(request):
     order_id = request.session.get('order_id')
@@ -20,46 +20,112 @@ def payment_process(request):
         return redirect('payment:completed')
 
     if request.method == 'POST':
-        amount = int(order.get_total_cost() * Decimal('100'))  # Convert to paise
-
-        if amount <= 0:
-            return redirect('payment:canceled')
-
         client = razorpay.Client(
             auth=(
                 settings.RAZORPAY_KEY_ID,
-                settings.RAZORPAY_KEY_SECRET
+                settings.RAZORPAY_KEY_SECRET,
             )
         )
 
-        data = {
-            'amount': amount,
-            'currency': 'INR',
-            'receipt': f'order_{order.id}',
-        }
-
         try:
-            razorpay_order = client.order.create(data=data)
+            with transaction.atomic():
+                order = Order.objects.select_for_update().get(
+                    id=order_id
+                )
+
+                if order.paid:
+                    return redirect('payment:completed')
+
+                # A released or expired reservation cannot enter checkout.
+                if (
+                    order.stock_reservation_status
+                    != Order.StockReservationStatus.RESERVED
+                    or not order.stock_reservation_expires_at
+                    or order.stock_reservation_expires_at <= timezone.now()
+                ):
+                    return redirect('payment:canceled')
+
+                amount = int(
+                    order.get_total_cost() * Decimal('100')
+                )
+
+                if amount <= 0:
+                    return redirect('payment:canceled')
+
+                # Reuse an existing Razorpay order when available.
+                if order.razorpay_order_id:
+                    razorpay_order_id = order.razorpay_order_id
+
+                else:
+                    data = {
+                        'amount': amount,
+                        'currency': 'INR',
+                        'receipt': f'order_{order.id}',
+                    }
+
+                    razorpay_order = client.order.create(data=data)
+
+                    # Verify the response before saving its ID.
+                    if (
+                        not razorpay_order.get('id')
+                        or razorpay_order.get('amount') != amount
+                        or razorpay_order.get('currency') != 'INR'
+                        or razorpay_order.get('receipt') != f'order_{order.id}'
+                    ):
+                        raise ValueError(
+                            'Invalid Razorpay order creation response.'
+                        )
+
+                    # Do not proceed if the reservation expired
+                    # while the Razorpay API request was running.
+                    if (
+                        order.stock_reservation_expires_at
+                        <= timezone.now()
+                    ):
+                        return redirect('payment:canceled')
+
+                    razorpay_order_id = razorpay_order['id']
+                    order.razorpay_order_id = razorpay_order_id
+                    order.save(update_fields=['razorpay_order_id'])
+
+            context = {
+                'order': order,
+                'razorpay_order_id': razorpay_order_id,
+                'razorpay_key_id': settings.RAZORPAY_KEY_ID,
+                'amount': amount,
+            }
+
+            return render(request, 'payment/process.html', context)
+
         except razorpay.errors.BadRequestError:
-            logger.exception('Razorpay rejected order creation for order %s',order.id)
+            logger.exception(
+                'Razorpay rejected order creation for order %s',
+                order_id,
+            )
             return redirect('payment:canceled')
+
         except Exception:
-            logger.exception('Razorpay order creation failed for order %s', order.id)
+            logger.exception(
+                'Razorpay order creation failed for order %s',
+                order_id,
+            )
             return redirect('payment:canceled')
 
-        order.razorpay_order_id = razorpay_order['id']
-        order.save(update_fields=['razorpay_order_id'])
+    # Do not display checkout for an expired or released reservation.
+    if (
+        order.stock_reservation_status
+        != Order.StockReservationStatus.RESERVED
+        or not order.stock_reservation_expires_at
+        or order.stock_reservation_expires_at <= timezone.now()
+    ):
+        return redirect('payment:canceled')
 
-        context = {
-            'order': order,
-            'razorpay_order_id': razorpay_order['id'],
-            'razorpay_key_id': settings.RAZORPAY_KEY_ID,
-            'amount': amount,
-        }
+    return render(
+        request,
+        'payment/process.html',
+        {'order': order},
+    )
 
-        return render(request, 'payment/process.html', context)
-
-    return render(request, 'payment/process.html', {'order': order})
 
 def verify_payment(request):
     if request.method == 'POST':
@@ -118,44 +184,64 @@ def verify_payment(request):
         ):
             return redirect('payment:canceled')
 
-        just_marked_paid = False
+        refund_required = False
 
         # Update payment details safely
         with transaction.atomic():
             order = Order.objects.select_for_update().get(id=order_id)
 
-            if not order.paid:
+            # Payment arrived after the stock reservation was released.
+            if (
+                not order.paid
+                and order.stock_reservation_status
+                == Order.StockReservationStatus.RELEASED
+            ):
+                if (
+                    order.razorpay_payment_id
+                    and order.razorpay_payment_id != razorpay_payment_id
+                ):
+                    return redirect('payment:canceled')
+
+                transaction.on_commit(
+                    lambda order_id=order.id, payment_id=razorpay_payment_id:
+                    refund_late_payment_task.delay(order_id, payment_id)
+                )
+
+                refund_required = True
+
+            elif not order.paid:
                 order.paid = True
                 order.razorpay_payment_id = razorpay_payment_id
-                order.save(
-                    update_fields=['paid', 'razorpay_payment_id']
-                )
-                just_marked_paid = True
 
-                # Send confirmation email after the transaction commits
+                if (
+                    order.stock_reservation_status
+                    == Order.StockReservationStatus.RESERVED
+                ):
+                    order.stock_reservation_status = (
+                        Order.StockReservationStatus.COMMITTED
+                    )
+
+                order.save(
+                    update_fields=[
+                        'paid',
+                        'razorpay_payment_id',
+                        'stock_reservation_status',
+                    ]
+                )
+
                 transaction.on_commit(
                     lambda: payment_confirmed.delay(order.id)
                 )
 
             elif not order.razorpay_payment_id:
-                # Store the ID if the webhook marked the order paid first
                 order.razorpay_payment_id = razorpay_payment_id
                 order.save(update_fields=['razorpay_payment_id'])
 
             elif order.razorpay_payment_id != razorpay_payment_id:
                 return redirect('payment:canceled')
 
-        if just_marked_paid:
-            try:
-                product_ids = order.items.values_list('product_id', flat=True)
-                products = Product.objects.filter(id__in=product_ids)
-                Recommender().products_bought(products)
-            except Exception:
-                import logging
-                logging.getLogger(__name__).exception(
-                    'Fail to record recommendation purchase for order %s',
-                    order.id,
-                )
+        if refund_required:
+            return redirect('payment:refund_pending')
 
         return redirect('payment:completed')
 
@@ -169,4 +255,44 @@ def payment_completed(request):
     return render(request, 'payment/completed.html', {'order': order})
 
 def payment_canceled(request):
-    return render(request, 'payment/canceled.html')
+    order_id = request.session.get('order_id')
+    order = get_object_or_404(Order, id=order_id)
+
+    if order.paid:
+        return redirect('payment:completed')
+
+    can_retry_payment = (
+        not order.paid
+        and order.stock_reservation_status
+        == Order.StockReservationStatus.RESERVED
+        and order.stock_reservation_expires_at
+        and order.stock_reservation_expires_at > timezone.now()
+    )
+
+    return render(
+        request,
+        'payment/canceled.html',
+        {
+            'order': order,
+            'can_retry_payment': can_retry_payment,
+        }
+    )
+
+def payment_refund_pending(request):
+    order_id = request.session.get('order_id')
+    order = get_object_or_404(Order, id=order_id)
+
+    if order.paid:
+        return redirect('payment:completed')
+
+    if (
+        order.stock_reservation_status
+        != Order.StockReservationStatus.RELEASED
+    ):
+        return redirect('payment:canceled')
+
+    return render(
+        request,
+        'payment/refund_pending.html',
+        {'order': order}
+    )

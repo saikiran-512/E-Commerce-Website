@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 from decouple import config
+from celery.schedules import crontab
 from django.utils.translation import gettext_lazy as _
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -186,6 +187,12 @@ CELERY_BROKER_URL = config('CELERY_BROKER_URL', default='amqp://guest:guest@loca
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
+CELERY_BEAT_SCHEDULE = {
+    'reconcile-expired-stock-reservations': {
+        'task': 'orders.tasks.reconcile_expired_stock_reservations',
+        'schedule': crontab(minute='*/1'),
+    },
+}
 
 # Razorpay configuration
 RAZORPAY_KEY_ID = config('RAZORPAY_KEY_ID')

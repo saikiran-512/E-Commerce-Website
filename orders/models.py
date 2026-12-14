@@ -5,7 +5,6 @@ from decimal import Decimal
 from coupons.models import Coupon
 
 
-
 class Order(models.Model):
     first_name = models.CharField(_('first name'), max_length=50)
     last_name = models.CharField(_('last name'), max_length=50)
@@ -20,6 +19,40 @@ class Order(models.Model):
     razorpay_order_id = models.CharField(max_length=100, blank=True)
     coupon = models.ForeignKey(Coupon, related_name='orders', null=True, blank=True, on_delete=models.SET_NULL)
     discount = models.IntegerField(default=0, validators=[MinValueValidator(0), MaxValueValidator(100)])
+
+    class StockReservationStatus(models.TextChoices):
+        NOT_RESERVED = 'not_reserved', _('Not reserved')
+        RESERVED = 'reserved', _('Reserved')
+        COMMITTED = 'committed', _('Committed')
+        RELEASED = 'released', _('Released')
+
+    stock_reservation_status = models.CharField(
+        max_length=12,
+        choices=StockReservationStatus.choices,
+        default=StockReservationStatus.NOT_RESERVED
+    )
+
+    stock_reservation_expires_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    class RefundStatus(models.TextChoices):
+        NOT_REQUIRED = 'not_required', _('Not required')
+        PENDING = 'pending', _('Pending')
+        PROCESSED = 'processed', _('Processed')
+        FAILED = 'failed', _('Failed')
+
+    razorpay_refund_id = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    razorpay_refund_status = models.CharField(
+        max_length=20,
+        choices=RefundStatus.choices,
+        default=RefundStatus.NOT_REQUIRED
+    )
 
     class Meta:
         ordering = ['-created']

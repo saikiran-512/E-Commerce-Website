@@ -1,10 +1,12 @@
 from cart.cart import Cart
+from shop.models import Product
+from datetime import timedelta
+from django.utils import timezone
 from django.shortcuts import redirect, render
 from django.db import transaction
 from django.contrib import messages as django_messages
-from shop.models import Product
 from .forms import OrderCreateForm
-from .models import OrderItem
+from .models import Order, OrderItem
 
 def order_create(request):
     cart = Cart(request)
@@ -29,6 +31,7 @@ def order_create(request):
                     ).order_by('id')
                 }
 
+                # Validate stock for every cart item first.
                 for item in cart_items:
                     product = locked_products.get(item['product'].id)
 
@@ -60,21 +63,35 @@ def order_create(request):
                         )
                         return redirect('cart:cart_detail')
 
+                # Create one order after all stock checks pass.
                 order = form.save(commit=False)
 
                 if cart.coupon:
                     order.coupon = cart.coupon
                     order.discount = cart.coupon.discount
 
+                order.stock_reservation_status = (
+                    Order.StockReservationStatus.RESERVED
+                )
+                order.stock_reservation_expires_at = (
+                    timezone.now() + timedelta(minutes=15)
+                )
+
                 order.save()
 
+                # Create order items and reserve their stock.
                 for item in cart_items:
+                    product = locked_products[item['product'].id]
+
                     OrderItem.objects.create(
                         order=order,
-                        product=locked_products[item['product'].id],
+                        product=product,
                         price=item['price'],
                         quantity=item['quantity']
                     )
+
+                    product.stock -= item['quantity']
+                    product.save(update_fields=['stock'])
 
             cart.clear()
             request.session['order_id'] = order.id

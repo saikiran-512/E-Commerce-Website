@@ -10,11 +10,8 @@ from django.db import transaction
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 
-from shop.models import Product
-from shop.recommender import Recommender
-
 from orders.models import Order
-from .tasks import payment_confirmed
+from .tasks import payment_confirmed, refund_late_payment_task
 
 
 logger = logging.getLogger(__name__)
@@ -81,6 +78,8 @@ def razorpay_webhook(request):
 
     try:
         send_confirmation = False
+        refund_required = False
+
         with transaction.atomic():
             order = Order.objects.select_for_update().get(
                 id=int(local_order_id)
@@ -90,7 +89,7 @@ def razorpay_webhook(request):
                 order.get_total_cost() * Decimal('100')
             )
 
-            # Validate the payment and Razorpay order
+            # Validate the payment and Razorpay order.
             if (
                 order.razorpay_order_id != razorpay_order_id
                 or razorpay_order.get('status') != 'paid'
@@ -114,22 +113,37 @@ def razorpay_webhook(request):
                     payment.get('amount') == expected_amount,
                 )
                 return HttpResponse(status=400)
-            # Mark the order as paid and store its Razorpay payment ID
-            if not order.paid:
-                order.paid = True
-                order.razorpay_payment_id = razorpay_payment_id
 
-                order.save(
-                    update_fields=['paid', 'razorpay_payment_id']
+            # Payment arrived after its stock reservation was released.
+            if (
+                not order.paid
+                and order.stock_reservation_status
+                == Order.StockReservationStatus.RELEASED
+            ):
+                if (
+                    order.razorpay_payment_id
+                    and order.razorpay_payment_id != razorpay_payment_id
+                ):
+                    logger.warning(
+                        'Webhook 400 for order %s: different payment ID',
+                        order.id,
+                    )
+                    return HttpResponse(status=400)
+
+                transaction.on_commit(
+                    lambda order_id=order.id, payment_id=razorpay_payment_id:
+                    refund_late_payment_task.delay(order_id, payment_id)
                 )
 
+                refund_required = True
+
+            elif not order.paid:
+                order.paid = True
+                order.razorpay_payment_id = razorpay_payment_id
                 send_confirmation = True
 
             elif not order.razorpay_payment_id:
-                # Store the payment ID if another process
-                # already marked the order as paid
                 order.razorpay_payment_id = razorpay_payment_id
-                order.save(update_fields=['razorpay_payment_id'])
 
             elif order.razorpay_payment_id != razorpay_payment_id:
                 logger.warning(
@@ -138,20 +152,27 @@ def razorpay_webhook(request):
                 )
                 return HttpResponse(status=400)
 
+            # Commit only reservations that have not been released.
+            if not refund_required:
+                if (
+                    order.stock_reservation_status
+                    == Order.StockReservationStatus.RESERVED
+                ):
+                    order.stock_reservation_status = (
+                        Order.StockReservationStatus.COMMITTED
+                    )
+
+                order.save(
+                    update_fields=[
+                        'paid',
+                        'razorpay_payment_id',
+                        'stock_reservation_status',
+                    ]
+                )
     except Order.DoesNotExist:
         return HttpResponse(status=404)
 
     if send_confirmation:
-        try:
-            product_ids = order.items.values_list('product_id', flat=True)
-            products = Product.objects.filter(id__in=product_ids)
-            Recommender().products_bought(products)
-        except Exception:
-            import logging
-            logging.getLogger(__name__).exception(
-                'Failed to record recommendation purchase for order %s',
-                order.id,
-            )
         payment_confirmed.delay(order.id)
 
     return HttpResponse(status=200)

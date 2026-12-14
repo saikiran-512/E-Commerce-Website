@@ -2,16 +2,48 @@
 {% extends "shop/base.html" %}
 {% load i18n %}
 
-{% block title %}{% translate "Payment canceled" %}{% endblock %}
+{% block title %}{% translate "Payment not completed" %}{% endblock %}
 
 {% block content %}
     <div class="result-card error">
         <div class="icon">✕</div>
         <h1>{% translate "Payment not completed" %}</h1>
-        <p>{% translate "Something went wrong, or the payment was canceled. You haven't been charged, and your order is still saved — you can try paying again." %}</p>
-        <div class="actions">
-            <a href="{% url 'payment:process' %}" class="button">{% translate "Try payment again" %}</a>
-            <a href="{% url 'shop:product_list' %}" class="button light">{% translate "Back to shop" %}</a>
-        </div>
+
+        <p>
+            {% translate "We couldn't confirm that this payment was completed." %}
+        </p>
+
+        {% if can_retry_payment %}
+            <p>
+                {% translate "Your stock reservation is still active." %}
+            </p>
+            <p>
+                {% translate "Only retry if your bank or UPI app does not show a debit for this payment. If money appears to have been debited, do not pay again until the transaction has been checked." %}
+            </p>
+            <div class="actions">
+                <a href="{% url 'payment:process' %}" class="button">
+                    {% translate "Try payment again" %}
+                </a>
+                <a href="{% url 'shop:product_list' %}" class="button light">
+                    {% translate "Back to shop" %}
+                </a>
+            </div>
+        {% else %}
+            <p>
+                {% translate "This order is no longer available for payment. Please return to the shop and place a new order." %}
+            </p>
+            <p>
+                {% translate "If your bank or UPI app shows a debit, do not make another payment until the transaction has been checked." %}
+            </p>
+            <div class="actions">
+                <a href="{% url 'shop:product_list' %}" class="button">
+                    {% translate "Back to shop" %}
+                </a>
+            </div>
+        {% endif %}
+
+        <p>
+            {% translate "Order ID:" %} {{ order.id }}
+        </p>
     </div>
 {% endblock %}
