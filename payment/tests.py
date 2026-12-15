@@ -371,3 +371,86 @@ class LatePaymentRefundTests(TestCase):
             self.order.razorpay_refund_id,
             'rfnd_test123',
         )
+
+
+@override_settings(
+    RAZORPAY_KEY_ID='rzp_test_key',
+    RAZORPAY_KEY_SECRET='test_secret',
+)
+class LatePaymentVerificationTests(TestCase):
+
+    def setUp(self):
+        self.order = Order.objects.create(
+            first_name='Test',
+            last_name='Customer',
+            email='test@example.com',
+            address='Test address',
+            postal_code='500001',
+            city='Hyderabad',
+            paid=False,
+            razorpay_payment_id='pay_test123',
+            razorpay_order_id='order_test123',
+            stock_reservation_status=(
+                Order.StockReservationStatus.RELEASED
+            ),
+            razorpay_refund_id='rfnd_test123',
+            razorpay_refund_status=Order.RefundStatus.PROCESSED,
+        )
+
+        session = self.client.session
+        session['order_id'] = self.order.id
+        session.save()
+
+    @patch('payment.views.refund_late_payment_task.delay')
+    @patch('payment.views.razorpay.Client')
+    @patch.object(
+        Order,
+        'get_total_cost',
+        return_value=Decimal('320.00'),
+    )
+    def test_already_refunded_payment_redirects_without_new_refund(
+        self,
+        get_total_cost,
+        client_class,
+        refund_task,
+    ):
+        client = client_class.return_value
+
+        client.payment.fetch.return_value = {
+            'id': 'pay_test123',
+            'order_id': 'order_test123',
+            'amount': 32000,
+            'currency': 'INR',
+            'status': 'refunded',
+            'captured': True,
+            'refund_status': 'full',
+            'amount_refunded': 32000,
+        }
+
+        response = self.client.post(
+            reverse('payment:verify'),
+            {
+                'razorpay_order_id': 'order_test123',
+                'razorpay_payment_id': 'pay_test123',
+                'razorpay_signature': 'test-signature',
+            }
+        )
+
+        self.assertRedirects(
+            response,
+            reverse('payment:refund_pending'),
+        )
+
+        refund_task.assert_not_called()
+
+        self.order.refresh_from_db()
+
+        self.assertFalse(self.order.paid)
+        self.assertEqual(
+            self.order.stock_reservation_status,
+            Order.StockReservationStatus.RELEASED,
+        )
+        self.assertEqual(
+            self.order.razorpay_refund_status,
+            Order.RefundStatus.PROCESSED,
+        )

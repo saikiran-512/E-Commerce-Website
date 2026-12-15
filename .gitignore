@@ -24,7 +24,7 @@ staticfiles/
 *.log
 
 # Celery generated files
-celerybeat-schedule
+celerybeat-schedule*
 celerybeat.pid
 
 # IDE settings

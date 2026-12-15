@@ -127,125 +127,143 @@ def payment_process(request):
     )
 
 
+
 def verify_payment(request):
-    if request.method == 'POST':
-        order_id = request.session.get('order_id')
-        order = get_object_or_404(Order, id=order_id)
+    if request.method != 'POST':
+        return redirect('payment:canceled')
 
-        razorpay_order_id = request.POST.get('razorpay_order_id')
-        razorpay_payment_id = request.POST.get('razorpay_payment_id')
-        razorpay_signature = request.POST.get('razorpay_signature')
+    order_id = request.session.get('order_id')
+    order = get_object_or_404(Order, id=order_id)
 
-        # Verify against the order ID stored in PostgreSQL
-        expected_order_id = order.razorpay_order_id
+    razorpay_order_id = request.POST.get('razorpay_order_id')
+    razorpay_payment_id = request.POST.get('razorpay_payment_id')
+    razorpay_signature = request.POST.get('razorpay_signature')
 
-        # Check that all payment details are present
-        if not all([
-            razorpay_order_id,
-            razorpay_payment_id,
-            razorpay_signature,
-            expected_order_id
-        ]):
-            return redirect('payment:canceled')
+    expected_order_id = order.razorpay_order_id
 
-        # Ensure the returned order ID matches our server-side order ID
-        if razorpay_order_id != expected_order_id:
-            return redirect('payment:canceled')
+    if not all([
+        razorpay_order_id,
+        razorpay_payment_id,
+        razorpay_signature,
+        expected_order_id,
+    ]):
+        return redirect('payment:canceled')
 
-        client = razorpay.Client(
-            auth=(
-                settings.RAZORPAY_KEY_ID,
-                settings.RAZORPAY_KEY_SECRET
-            )
+    if razorpay_order_id != expected_order_id:
+        return redirect('payment:canceled')
+
+    client = razorpay.Client(
+        auth=(
+            settings.RAZORPAY_KEY_ID,
+            settings.RAZORPAY_KEY_SECRET,
         )
+    )
 
-        try:
-            client.utility.verify_payment_signature({
-                'razorpay_order_id': razorpay_order_id,
-                'razorpay_payment_id': razorpay_payment_id,
-                'razorpay_signature': razorpay_signature
-            })
-        except razorpay.errors.SignatureVerificationError:
+    try:
+        client.utility.verify_payment_signature({
+            'razorpay_order_id': razorpay_order_id,
+            'razorpay_payment_id': razorpay_payment_id,
+            'razorpay_signature': razorpay_signature,
+        })
+    except razorpay.errors.SignatureVerificationError:
+        return redirect('payment:canceled')
+
+    payment = client.payment.fetch(razorpay_payment_id)
+
+    expected_amount = int(
+        order.get_total_cost() * Decimal('100')
+    )
+
+    payment_status = payment.get('status')
+
+    if (
+        payment.get('order_id') != expected_order_id
+        or payment.get('amount') != expected_amount
+        or payment.get('currency') != 'INR'
+        or payment.get('captured') is not True
+        or payment_status not in ('captured', 'refunded')
+    ):
+        return redirect('payment:canceled')
+
+    refund_required = False
+
+    with transaction.atomic():
+        order = Order.objects.select_for_update().get(id=order_id)
+
+        if order.razorpay_order_id != razorpay_order_id:
             return redirect('payment:canceled')
 
-        # Fetch the payment details from Razorpay
-        payment = client.payment.fetch(razorpay_payment_id)
-
-        expected_amount = int(
-            order.get_total_cost() * Decimal('100')
-        )
-
-        # Validate the payment details
+        # Payment arrived after the stock reservation was released.
         if (
-            payment['order_id'] != expected_order_id
-            or payment['amount'] != expected_amount
-            or payment['currency'] != 'INR'
-            or payment['status'] != 'captured'
+            not order.paid
+            and order.stock_reservation_status
+            == Order.StockReservationStatus.RELEASED
         ):
-            return redirect('payment:canceled')
-
-        refund_required = False
-
-        # Update payment details safely
-        with transaction.atomic():
-            order = Order.objects.select_for_update().get(id=order_id)
-
-            # Payment arrived after the stock reservation was released.
             if (
-                not order.paid
-                and order.stock_reservation_status
-                == Order.StockReservationStatus.RELEASED
+                order.razorpay_payment_id
+                and order.razorpay_payment_id != razorpay_payment_id
             ):
-                if (
-                    order.razorpay_payment_id
-                    and order.razorpay_payment_id != razorpay_payment_id
-                ):
-                    return redirect('payment:canceled')
+                return redirect('payment:canceled')
 
+            if not order.razorpay_payment_id:
+                order.razorpay_payment_id = razorpay_payment_id
+                order.save(update_fields=['razorpay_payment_id'])
+
+            # Only request a refund when Razorpay still reports
+            # the payment as captured and no refund is recorded.
+            if (
+                payment_status == 'captured'
+                and order.razorpay_refund_status
+                == Order.RefundStatus.NOT_REQUIRED
+            ):
                 transaction.on_commit(
                     lambda order_id=order.id, payment_id=razorpay_payment_id:
                     refund_late_payment_task.delay(order_id, payment_id)
                 )
 
-                refund_required = True
+            # A fully refunded payment must not be refunded again.
+            refund_required = True
 
-            elif not order.paid:
-                order.paid = True
-                order.razorpay_payment_id = razorpay_payment_id
+        # Never mark an already-refunded payment as a new paid order.
+        elif payment_status == 'refunded':
+            return redirect('payment:canceled')
 
-                if (
-                    order.stock_reservation_status
-                    == Order.StockReservationStatus.RESERVED
-                ):
-                    order.stock_reservation_status = (
-                        Order.StockReservationStatus.COMMITTED
-                    )
+        elif not order.paid:
+            order.paid = True
+            order.razorpay_payment_id = razorpay_payment_id
 
-                order.save(
-                    update_fields=[
-                        'paid',
-                        'razorpay_payment_id',
-                        'stock_reservation_status',
-                    ]
+            if (
+                order.stock_reservation_status
+                == Order.StockReservationStatus.RESERVED
+            ):
+                order.stock_reservation_status = (
+                    Order.StockReservationStatus.COMMITTED
                 )
 
-                transaction.on_commit(
-                    lambda: payment_confirmed.delay(order.id)
-                )
+            order.save(
+                update_fields=[
+                    'paid',
+                    'razorpay_payment_id',
+                    'stock_reservation_status',
+                ]
+            )
 
-            elif not order.razorpay_payment_id:
-                order.razorpay_payment_id = razorpay_payment_id
-                order.save(update_fields=['razorpay_payment_id'])
+            transaction.on_commit(
+                lambda: payment_confirmed.delay(order.id)
+            )
 
-            elif order.razorpay_payment_id != razorpay_payment_id:
-                return redirect('payment:canceled')
+        elif not order.razorpay_payment_id:
+            order.razorpay_payment_id = razorpay_payment_id
+            order.save(update_fields=['razorpay_payment_id'])
 
-        if refund_required:
-            return redirect('payment:refund_pending')
+        elif order.razorpay_payment_id != razorpay_payment_id:
+            return redirect('payment:canceled')
 
-        return redirect('payment:completed')
+    if refund_required:
+        return redirect('payment:refund_pending')
 
-    return redirect('payment:canceled')
+    return redirect('payment:completed')
+
 
 def payment_completed(request):
     order_id = request.session.get('order_id')

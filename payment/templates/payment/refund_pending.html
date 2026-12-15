@@ -1,20 +1,54 @@
+
 {% extends "shop/base.html" %}
 {% load i18n %}
 
-{% block title %}{% translate "Refund being processed" %}{% endblock %}
+{% block title %}
+    {% if order.razorpay_refund_status == 'processed' %}
+        {% translate "Refund processed" %}
+    {% elif order.razorpay_refund_status == 'failed' %}
+        {% translate "Refund unsuccessful" %}
+    {% else %}
+        {% translate "Refund being processed" %}
+    {% endif %}
+{% endblock %}
 
 {% block content %}
     <div class="result-card error">
         <div class="icon">↻</div>
-        <h1>{% translate "Refund being processed" %}</h1>
 
-        <p>
-            {% translate "We received your payment, but the stock reservation for this order had already expired." %}
-        </p>
+        {% if order.razorpay_refund_status == 'processed' %}
+            <h1>{% translate "Refund processed" %}</h1>
 
-        <p>
-            {% translate "A refund is being processed. You do not need to make another payment for this order." %}
-        </p>
+            <p>
+                {% translate "Razorpay has successfully processed the refund for this order." %}
+            </p>
+
+            <p>
+                {% translate "Your bank or payment provider may take additional time to reflect the refund." %}
+            </p>
+
+        {% elif order.razorpay_refund_status == 'failed' %}
+            <h1>{% translate "Refund unsuccessful" %}</h1>
+
+            <p>
+                {% translate "The refund could not be processed successfully. Please contact Woody support with your order ID." %}
+            </p>
+
+            <p>
+                {% translate "Do not make another payment for this order." %}
+            </p>
+
+        {% else %}
+            <h1>{% translate "Refund being processed" %}</h1>
+
+            <p>
+                {% translate "We received your payment, but the stock reservation for this order had already expired." %}
+            </p>
+
+            <p>
+                {% translate "A refund is being processed. You do not need to make another payment for this order." %}
+            </p>
+        {% endif %}
 
         <p>
             {% translate "Order ID:" %} {{ order.id }}
