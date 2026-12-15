@@ -11,6 +11,8 @@ from django.urls import reverse
 
 from orders.models import Order
 
+from payment.refunds import refund_late_payment
+
 
 class PaymentCompletedTests(TestCase):
     def test_unpaid_order_redirects_to_canceled(self):
@@ -197,4 +199,175 @@ class RefundWebhookTests(TestCase):
         self.assertEqual(
             self.order.razorpay_refund_status,
             Order.RefundStatus.PENDING,
+        )
+
+@override_settings(
+    RAZORPAY_KEY_ID='rzp_test_key',
+    RAZORPAY_KEY_SECRET='test_secret',
+)
+class LatePaymentRefundTests(TestCase):
+
+    def setUp(self):
+        self.order = Order.objects.create(
+            first_name='Test',
+            last_name='Customer',
+            email='test@example.com',
+            address='Test address',
+            postal_code='500001',
+            city='Hyderabad',
+            paid=False,
+            razorpay_payment_id='pay_test123',
+            razorpay_order_id='order_test123',
+            stock_reservation_status=(
+                Order.StockReservationStatus.RELEASED
+            ),
+            razorpay_refund_status=Order.RefundStatus.PENDING,
+        )
+
+    def make_refund_response(self, status):
+        return {
+            'id': 'rfnd_test123',
+            'payment_id': 'pay_test123',
+            'amount': 2500,
+            'currency': 'INR',
+            'status': status,
+        }
+
+    def call_refund(self, response, side_effect=None):
+        with (
+            patch('payment.refunds.razorpay.Client') as client_class,
+            patch.object(
+                Order,
+                'get_total_cost',
+                return_value=Decimal('25.00'),
+            ),
+        ):
+            refund_api = client_class.return_value.payment.refund
+            refund_api.return_value = response
+
+            if side_effect:
+                refund_api.side_effect = side_effect
+
+            result = refund_late_payment(
+                self.order.id,
+                'pay_test123',
+            )
+
+            return result, client_class, refund_api
+
+    def test_processed_refund_is_saved(self):
+        response = self.make_refund_response('processed')
+
+        result, client_class, refund_api = self.call_refund(response)
+
+        self.assertEqual(result, response)
+
+        refund_api.assert_called_once_with(
+            'pay_test123',
+            {
+                'amount': 2500,
+                'receipt': f'late-stock-order-{self.order.id}',
+            },
+            headers={
+                'X-Refund-Idempotency': (
+                    f'woody-late-order-{self.order.id}-refund'
+                )
+            },
+        )
+
+        self.order.refresh_from_db()
+
+        self.assertEqual(
+            self.order.razorpay_refund_id,
+            'rfnd_test123',
+        )
+        self.assertEqual(
+            self.order.razorpay_refund_status,
+            Order.RefundStatus.PROCESSED,
+        )
+
+    def test_pending_refund_is_saved(self):
+        response = self.make_refund_response('pending')
+
+        self.call_refund(response)
+
+        self.order.refresh_from_db()
+
+        self.assertEqual(
+            self.order.razorpay_refund_id,
+            'rfnd_test123',
+        )
+        self.assertEqual(
+            self.order.razorpay_refund_status,
+            Order.RefundStatus.PENDING,
+        )
+
+    def test_failed_refund_is_saved(self):
+        response = self.make_refund_response('failed')
+
+        self.call_refund(response)
+
+        self.order.refresh_from_db()
+
+        self.assertEqual(
+            self.order.razorpay_refund_status,
+            Order.RefundStatus.FAILED,
+        )
+
+    def test_refund_is_not_requested_for_reserved_order(self):
+        self.order.stock_reservation_status = (
+            Order.StockReservationStatus.RESERVED
+        )
+        self.order.save(update_fields=['stock_reservation_status'])
+
+        with patch('payment.refunds.razorpay.Client') as client_class:
+            result = refund_late_payment(
+                self.order.id,
+                'pay_test123',
+            )
+
+        self.assertFalse(result)
+        client_class.assert_not_called()
+
+    def test_invalid_razorpay_response_raises_error(self):
+        response = self.make_refund_response('pending')
+        response['amount'] = 100
+
+        with self.assertRaises(ValueError):
+            self.call_refund(response)
+
+        self.order.refresh_from_db()
+
+        self.assertEqual(
+            self.order.razorpay_refund_status,
+            Order.RefundStatus.PENDING,
+        )
+        self.assertEqual(self.order.razorpay_refund_id, '')
+
+    def test_webhook_final_status_is_not_overwritten(self):
+        response = self.make_refund_response('pending')
+
+        def simulate_processed_webhook(*args, **kwargs):
+            Order.objects.filter(id=self.order.id).update(
+                razorpay_refund_id='rfnd_test123',
+                razorpay_refund_status=(
+                    Order.RefundStatus.PROCESSED
+                ),
+            )
+            return response
+
+        self.call_refund(
+            response,
+            side_effect=simulate_processed_webhook,
+        )
+
+        self.order.refresh_from_db()
+
+        self.assertEqual(
+            self.order.razorpay_refund_status,
+            Order.RefundStatus.PROCESSED,
+        )
+        self.assertEqual(
+            self.order.razorpay_refund_id,
+            'rfnd_test123',
         )
