@@ -103,6 +103,7 @@ def refund_late_payment(order_id, payment_id):
             f'Unexpected refund response for order {order_id}'
         )
 
+
     refund_status = refund.get('status')
 
     if refund_status == 'processed':
@@ -116,6 +117,21 @@ def refund_late_payment(order_id, payment_id):
         order = Order.objects.select_for_update().get(
             id=order_id
         )
+
+        if (
+            order.razorpay_refund_id
+            and order.razorpay_refund_id != refund['id']
+        ):
+            raise ValueError(
+                f'Refund ID mismatch for order {order_id}'
+            )
+
+        # A webhook may already have recorded the final result.
+        if order.razorpay_refund_status in [
+            Order.RefundStatus.PROCESSED,
+            Order.RefundStatus.FAILED,
+        ]:
+            return refund
 
         order.razorpay_refund_id = refund['id']
         order.razorpay_refund_status = status

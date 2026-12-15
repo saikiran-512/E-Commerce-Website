@@ -16,6 +16,116 @@ from .tasks import payment_confirmed, refund_late_payment_task
 
 logger = logging.getLogger(__name__)
 
+def _handle_refund_webhook(event, event_type):
+    try:
+        payload = event['payload']
+        refund = payload['refund']['entity']
+        payment = payload['payment']['entity']
+
+        refund_id = refund['id']
+        refund_payment_id = refund['payment_id']
+        payment_id = payment['id']
+        payment_order_id = payment['order_id']
+
+    except (KeyError, TypeError):
+        return HttpResponse(status=400)
+
+    if (
+        not isinstance(refund_id, str)
+        or not refund_id
+        or not isinstance(payment_id, str)
+        or not payment_id
+        or refund_payment_id != payment_id
+    ):
+        return HttpResponse(status=400)
+
+    if event_type == 'refund.processed':
+        new_status = Order.RefundStatus.PROCESSED
+
+    elif event_type == 'refund.failed':
+        new_status = Order.RefundStatus.FAILED
+
+    else:
+        refund_status = refund.get('status')
+
+        if refund_status == 'processed':
+            new_status = Order.RefundStatus.PROCESSED
+        elif refund_status == 'failed':
+            new_status = Order.RefundStatus.FAILED
+        elif refund_status in ('pending', None):
+            new_status = Order.RefundStatus.PENDING
+        else:
+            return HttpResponse(status=400)
+
+    try:
+        with transaction.atomic():
+            order = Order.objects.select_for_update().get(
+                razorpay_payment_id=payment_id
+            )
+
+            expected_amount = int(
+                order.get_total_cost() * Decimal('100')
+            )
+
+            # Validate that this refund belongs to our late-payment flow.
+            if (
+                order.stock_reservation_status
+                != Order.StockReservationStatus.RELEASED
+                or order.paid
+                or order.razorpay_order_id != payment_order_id
+                or order.razorpay_refund_status not in [
+                    Order.RefundStatus.PENDING,
+                    Order.RefundStatus.PROCESSED,
+                    Order.RefundStatus.FAILED,
+                ]
+                or payment.get('status') != 'captured'
+                or payment.get('captured') is not True
+                or payment.get('amount') != expected_amount
+                or payment.get('currency') != 'INR'
+                or refund.get('amount') != expected_amount
+                or refund.get('currency') != 'INR'
+            ):
+                logger.warning(
+                    'Ignoring unmatched refund webhook for payment %s',
+                    payment_id,
+                )
+                return HttpResponse(status=200)
+
+            # Do not associate a different refund with this order.
+            if (
+                order.razorpay_refund_id
+                and order.razorpay_refund_id != refund_id
+            ):
+                logger.error(
+                    'Refund ID mismatch for order %s',
+                    order.id,
+                )
+                return HttpResponse(status=200)
+
+            # Final statuses must never be overwritten by older events.
+            if order.razorpay_refund_status in [
+                Order.RefundStatus.PROCESSED,
+                Order.RefundStatus.FAILED,
+            ]:
+                return HttpResponse(status=200)
+
+            order.razorpay_refund_id = refund_id
+            order.razorpay_refund_status = new_status
+
+            order.save(
+                update_fields=[
+                    'razorpay_refund_id',
+                    'razorpay_refund_status',
+                    'updated',
+                ]
+            )
+
+    except Order.DoesNotExist:
+        # This refund does not belong to an order in Woody.
+        return HttpResponse(status=200)
+
+    return HttpResponse(status=200)
+
 @csrf_exempt
 def razorpay_webhook(request):
     if request.method != 'POST':
@@ -49,8 +159,17 @@ def razorpay_webhook(request):
     except (json.JSONDecodeError, UnicodeDecodeError):
         return HttpResponse(status=400)
 
-    # Process only successfully paid orders
-    if event.get('event') != 'order.paid':
+    event_type = event.get('event')
+
+    if event_type in {
+        'refund.created',
+        'refund.processed',
+        'refund.failed',
+    }:
+        return _handle_refund_webhook(event, event_type)
+
+    # Continue processing successful payments as before.
+    if event_type != 'order.paid':
         return HttpResponse(status=200)
 
     try:
