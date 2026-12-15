@@ -212,7 +212,7 @@ def razorpay_webhook(request):
             if (
                 order.razorpay_order_id != razorpay_order_id
                 or razorpay_order.get('status') != 'paid'
-                or payment.get('status') != 'captured'
+                or payment.get('status') not in ('captured', 'refunded')
                 or payment.get('captured') is not True
                 or payment.get('order_id') != razorpay_order_id
                 or razorpay_order.get('amount') != expected_amount
